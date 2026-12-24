@@ -43,6 +43,30 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- SUPABASE: thư viện kết nối -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- SUPABASE: thông tin cấu hình dự án -->
+<script src="./supabase-config.js"></script>
+
+<!-- SUPABASE: khởi tạo kết nối -->
+<script>
+  (function () {
+    if (!window.supabase || !window.PRIVACY_CLIP_SUPABASE) {
+      console.error('Privacy Clip: Không tải được cấu hình Supabase.');
+      return;
+    }
+
+    const { createClient } = window.supabase;
+
+    window.privacyClipSupabase = createClient(
+      window.PRIVACY_CLIP_SUPABASE.url,
+      window.PRIVACY_CLIP_SUPABASE.publishableKey
+    );
+
+    console.log('Privacy Clip: Supabase đã được khởi tạo.');
+  })();
+</script>
 
   <style>
     :root {
@@ -7070,5 +7094,6 @@ const gE = id => document.getElementById(id);
     }
   })();
   </script>
+<script src="./cloud-sync.js"></script>
 </body>
 </html>
