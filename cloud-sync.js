@@ -229,6 +229,8 @@
         if (!key) key = db[name] || !name ? (name || email.split('@')[0].replace(/[^a-z0-9_]/g, '')) + '_' + uid.slice(0, 4) : name;
         FIELDS.forEach(k => { if (m[k] === undefined) delete rec[k]; else rec[k] = m[k]; });
       } else if (!key) key = email.split('@')[0].replace(/[^a-z0-9_]/g, '') + '_' + uid.slice(0, 4);
+      // Tài khoản cũ chỉ có trên máy này, vừa đặt lại mật khẩu: giữ hồ sơ và điểm (két cũ khoá bằng mật khẩu cũ nên không mở được)
+      else if (!local) FIELDS.forEach(k => { if (k !== 'encVault' && db[key][k] !== undefined) rec[k] = db[key][k]; });
       if (!rec.encVault) rec.encVault = await encryptVaultData([], password);
       rec.gmail = email; rec.username = key; rec.passHash = await sha256Hex(password + ':' + key);
       rec.stats = Object.assign({ streak: 0, scans: 0, masked: 0 }, rec.stats);
@@ -253,13 +255,26 @@
     if (/same_password|different from the old/i.test(c + m)) return 'Mật khẩu mới phải khác mật khẩu cũ.';
     return m;
   }
+  let fpSending = false;
   window.fpSend = async function (e) {
     if (e) e.preventDefault();
     const errId = FP.user ? 'fp-err-2' : 'fp-err-1', typed = normGmail(FP.user || gE('fp-user').value), email = typed.includes('@') ? typed : normGmail((getUsersDB()[typed] || {}).gmail), btn = gE('fp-send-btn');
     authErr(errId, '');
-    if (!isGmail(email)) return authErr(errId, 'Hãy nhập Gmail đã đăng ký.');
+    if (!isGmail(email)) return authErr(errId, 'Hãy nhập một địa chỉ Gmail hợp lệ (đuôi @gmail.com).');
+    if (fpSending) return; fpSending = true; // bấm hai lần liên tiếp chỉ gửi một thư
     let error; authBusy(btn, true, 'Đang gửi…');
-    try { ({ error } = await sb.auth.resetPasswordForEmail(email)); } catch (err) { error = err; } finally { authBusy(btn, false); }
+    try {
+      await chain;
+      // Supabase chỉ gửi mã cho Gmail đã có tài khoản. Gmail chưa có thì tạo tài khoản trống với
+      // mật khẩu ngẫu nhiên (không ai biết), để người giữ hộp thư nhập mã rồi tự đặt mật khẩu.
+      if (!FP.user) {
+        const rnd = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+        const su = await sb.auth.signUp({ email, password: rnd });
+        if (su.error && !/already/i.test(su.error.code + su.error.message)) error = su.error;
+        else if (!su.error) await sb.auth.signOut({ scope: 'local' });
+      }
+      if (!error) ({ error } = await sb.auth.resetPasswordForEmail(email));
+    } catch (err) { error = err; } finally { fpSending = false; authBusy(btn, false); }
     if (error) { console.warn('[Quên mật khẩu]', error); return authErr(errId, mailErr(error)); }
     Object.assign(FP, { user: email, lastSent: Date.now(), verified: false });
     gE('fp-mail-mask').textContent = maskGmail(email);
@@ -287,7 +302,7 @@
       if (row) await run(sb.from('vaults').update({ data: Object.assign(row.data, { encVault: await encryptVaultData([], np) }), updated_at: new Date().toISOString() }).eq('user_id', uid));
       await sb.auth.signOut({ scope: 'local' }); FP.verified = false;
       fpReset(); switchAuthMode('login'); gE('login-user').value = email;
-      showToast('Đã đặt lại mật khẩu. Hãy đăng nhập.', 'success');
+      showToast(row ? 'Đã đặt lại mật khẩu. Hãy đăng nhập.' : 'Đã đặt mật khẩu cho Gmail này. Hãy đăng nhập.', 'success');
     } catch (err) { console.warn('[Quên mật khẩu]', err); authErr('fp-err-2', mailErr(err)); }
     finally { authBusy(btn, false); }
   };
@@ -342,7 +357,7 @@
   renderPill();
   document.querySelector('label[for="login-user"]').textContent = 'Gmail';
   gE('login-user').placeholder = 'tenban@gmail.com';
-  document.querySelector('label[for="fp-user"]').textContent = 'Gmail đã đăng ký';
+  document.querySelector('label[for="fp-user"]').textContent = 'Gmail của bạn';
   gE('fp-user').placeholder = 'tenban@gmail.com';
   gE('rec-tab-code').classList.add('hidden'); // mã khôi phục cũ không đổi được mật khẩu đám mây
   gE('fp-otp').maxLength = 10;
