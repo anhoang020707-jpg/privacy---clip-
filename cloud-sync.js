@@ -6,7 +6,7 @@
 
   const orig = { register: handleRegister, login: handleLogin, save: saveUsersDB, logout: logoutUser, changePw: changeMasterPassword, enter: enterWorkspace };
   const FIELDS = ['gmail', 'profile', 'stats', 'games', 'streakV3', 'encVault'];
-  let sess = null;   // phiên đang đồng bộ: { uid, key, email, pass, name }
+  let sess = null;   // phiên đang đồng bộ: { uid, key, email, pass, pw, name }
   let next = null;   // phiên chờ, bắt đầu khi vào không gian làm việc
   let state = 'local', timer = null, chain = Promise.resolve(), lastTry = 0;
 
@@ -43,6 +43,14 @@
 
   const pick = (rec, name) => { const o = { username: name }; FIELDS.forEach(k => { if (rec[k] !== undefined && rec[k] !== null) o[k] = rec[k]; }); return JSON.parse(JSON.stringify(o)); };
   const cleanRow = d => pick(d || {}, (d || {}).username);
+  const weakPw = p => p.length < 8 || pwChecks(p).filter(c => c[0]).length < 3;
+  // Gmail và hồ sơ (tên, tuổi, nghề, ảnh đại diện…) được mã hoá bằng mật khẩu trước khi gửi lên bảng vaults
+  async function seal(d, pw) { const { gmail, profile, ...rest } = d; return { ...rest, v: 3, priv: await encryptVaultData({ gmail, profile }, pw) }; }
+  async function openRow(raw, pws) { // null = mật khẩu này không mở được
+    raw = raw || {}; if (!raw.priv) return { data: cleanRow(raw), legacy: true };
+    for (const pw of pws) { const p = pw && await tryDec(raw.priv, pw); if (p) return { data: cleanRow({ ...raw, ...p }), legacy: false }; }
+    return null;
+  }
   const offErr = m => Object.assign(new Error(m || 'Không kết nối được máy chủ.'), { offline: true });
   const isNet = e => !!e && (!navigator.onLine || e.name === 'AuthRetryableFetchError' || e.status === 0 || e.status >= 500 || /fetch|network|load failed/i.test(e.message || ''));
 
@@ -93,16 +101,19 @@
     for (let i = 0; i < 6; i++) {
       const meta = getMeta(S.key), rec = getUsersDB()[S.key]; if (!meta || !rec) return false;
       const mine = pick(rec, S.name);
-      if (!same(mine, meta.base)) {
+      if (!same(mine, meta.base) || meta.legacy) {
         if (sess === S) setState('syncing');
-        const v = await putRow(S.uid, mine, meta.version);
-        if (v !== null) { setMeta(S.key, { ...meta, version: v, base: mine }); continue; }
+        const v = await putRow(S.uid, await seal(mine, S.pw), meta.version);
+        if (v !== null) { setMeta(S.key, { ...meta, version: v, base: mine, legacy: false }); continue; }
       } else {
         const v = await getVer(S.uid);
         if (v && v.updated_at === meta.version) { if (sess === S) setState('synced'); return true; }
       }
       const row = await getRow(S.uid);
-      if (!row) { const v = await putRow(S.uid, mine); if (v !== null) setMeta(S.key, { ...meta, version: v, base: mine }); continue; }
+      if (!row) {
+        try { const v = await putRow(S.uid, await seal(mine, S.pw)); if (v !== null) setMeta(S.key, { ...meta, version: v, base: mine, legacy: false }); continue; }
+        catch (e) { if (!e.raw || e.raw.code !== '23503') throw e; setMeta(S.key, null); if (sess === S) kick('Tài khoản này đã bị xóa khỏi máy chủ.'); return false; }
+      }
       if (sess !== S) return false; // đã đăng xuất: giữ bản trên máy, lần đăng nhập sau sẽ gộp
       if (!await applyRow(S, row)) return false;
     }
@@ -110,7 +121,9 @@
   }
   // Nhận bản mới từ máy khác khi đang làm việc
   async function applyRow(S, row) {
-    const pw = currentMasterPassword, meta = getMeta(S.key), base = meta.base || {}, theirs = cleanRow(row.data);
+    const pw = currentMasterPassword, meta = getMeta(S.key), base = meta.base || {}, op = await openRow(row.data, [pw, S.oldPw]), theirs = op && op.data;
+    if (sess !== S || pw !== currentMasterPassword) return false;
+    if (!op) { kick('Mật khẩu đã được đổi trên thiết bị khác. Hãy đăng nhập lại.'); return false; }
     const dec = async e => await tryDec(e, pw) || (S.oldPw ? await tryDec(e, S.oldPw) : null);
     const rv = await dec(theirs.encVault), bv = await dec(base.encVault);
     if (sess !== S || pw !== currentMasterPassword) return false;
@@ -121,7 +134,7 @@
     if (rv) { mv = mergeVault(inRam, bv, rv); if (same(mv, rv) && !S.oldPw) m.encVault = theirs.encVault; else save = true; }
     FIELDS.forEach(k => { if (m[k] === undefined) delete rec[k]; else rec[k] = m[k]; });
     S.name = theirs.username || S.name;
-    orig.save(db); setMeta(S.key, { ...meta, version: row.updated_at, base: theirs });
+    orig.save(db); setMeta(S.key, { ...meta, version: row.updated_at, base: theirs, legacy: op.legacy });
     if (!same(mv, inRam)) {
       const keys = canon(aiKeyStore); splitVaultPayload(mv); renderVaultList();
       if (canon(aiKeyStore) !== keys) { renderAiKeyManager(); refreshRelayProviderOptions(); }
@@ -166,7 +179,7 @@
       if (error && /already/i.test(error.code + error.message)) exists = (await sb.auth.signInWithPassword({ email, password: pass })).error ? 'wrong' : 'ok';
       else if (error) return authErr('reg-err-3', isNet(error) ? 'Không kết nối được máy chủ. Đăng ký cần có mạng.' : error.message);
       else if (!data.session) return authErr('reg-err-3', 'Hãy tắt "Confirm email" trong Supabase rồi thử lại.');
-      else S = { uid: data.user.id, key: username, email, pass, name: username };
+      else S = { uid: data.user.id, key: username, email, pass, pw: password, name: username };
     } catch (err) { return authErr('reg-err-3', err.message); }
     finally { authBusy(btn, false); }
     if (exists) {
@@ -184,7 +197,7 @@
     gE('modal-body').textContent = 'Tài khoản đã lưu trên máy chủ. Trên thiết bị khác, hãy đăng nhập bằng ' + email + ' và mật khẩu vừa đặt. Nếu quên mật khẩu, mã xác nhận sẽ được gửi về Gmail này.';
     // Chưa lưu được cũng không sao: base rỗng nên lần đồng bộ đầu sẽ gửi lên
     setMeta(username, { uid: S.uid, base: null }); next = S;
-    lock(async () => { const d = pick(rec, username), v = await putRow(S.uid, d); if (v !== null && !(getMeta(username) || {}).version) setMeta(username, { uid: S.uid, version: v, base: d }); }).catch(() => { });
+    lock(async () => { const d = pick(rec, username), v = await putRow(S.uid, await seal(d, password)); if (v !== null && !(getMeta(username) || {}).version) setMeta(username, { uid: S.uid, version: v, base: d }); }).catch(() => { });
   };
 
   // ---- Đăng nhập ----
@@ -200,11 +213,11 @@
       authBusy(btn, true, 'Đang kiểm tra…'); await chain;
       const pass = await cloudPass(email, password);
       let key = Object.keys(db).find(k => normGmail(db[k].gmail) === email);
-      const localOk = !!key && db[key].passHash === await sha256Hex(password + ':' + key);
+      const localOk = !!key && await passMatches(password, key, db[key].passHash);
       const remember = () => { loginFailCount = 0; if (gE('login-remember').checked) localStorage.setItem('pclip_last_user', key); else localStorage.removeItem('pclip_last_user'); gE('login-pass').value = ''; };
       const goOffline = async () => {
         if (!localOk) return authErr('login-err', 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.');
-        const mt = getMeta(key); if (mt) next = { uid: mt.uid, key, email, pass, name: (mt.base || {}).username || key, offline: true };
+        const mt = getMeta(key); if (mt) next = { uid: mt.uid, key, email, pass, pw: password, name: (mt.base || {}).username || key, offline: true };
         remember(); await enterWorkspace(key, password); showToast('Đang ngoại tuyến: dùng bản lưu trên máy, sẽ tự đồng bộ khi có mạng.', 'warn');
       };
       let res = await sb.auth.signInWithPassword({ email, password: pass });
@@ -216,7 +229,9 @@
       const uid = res.data.user.id; let row;
       try { row = await getRow(uid); } catch (err) { if (localOk && isNet(err.raw || err) || err.offline && !err.raw && localOk) return await goOffline(); throw err; }
       db = getUsersDB();
-      const theirs = row ? cleanRow(row.data) : null, local = localOk ? db[key] : null;
+      const op = row && await openRow(row.data, [password]);
+      if (row && !op) throw new Error('dữ liệu chưa mở được bằng mật khẩu này. Nếu vừa đổi mật khẩu, hãy mở ứng dụng có mạng trên máy đã đổi rồi thử lại.');
+      const theirs = op ? op.data : null, local = localOk ? db[key] : null;
       let rec = local || {}, meta = local && getMeta(key); if (meta && meta.uid !== uid) meta = null;
       if (theirs) {
         const rv = await tryDec(theirs.encVault, password);
@@ -228,16 +243,18 @@
         }
         if (!key) key = db[name] || !name ? (name || email.split('@')[0].replace(/[^a-z0-9_]/g, '')) + '_' + uid.slice(0, 4) : name;
         FIELDS.forEach(k => { if (m[k] === undefined) delete rec[k]; else rec[k] = m[k]; });
+        if (!rec.profile && db[key] && normGmail(db[key].gmail) === email) rec.profile = db[key].profile; // vừa đặt lại mật khẩu: lấy hồ sơ còn lưu trên máy này
       } else if (!key) key = email.split('@')[0].replace(/[^a-z0-9_]/g, '') + '_' + uid.slice(0, 4);
       // Tài khoản cũ chỉ có trên máy này, vừa đặt lại mật khẩu: giữ hồ sơ và điểm (két cũ khoá bằng mật khẩu cũ nên không mở được)
       else if (!local) FIELDS.forEach(k => { if (k !== 'encVault' && db[key][k] !== undefined) rec[k] = db[key][k]; });
       if (!rec.encVault) rec.encVault = await encryptVaultData([], password);
-      rec.gmail = email; rec.username = key; rec.passHash = await sha256Hex(password + ':' + key);
+      else if (!rec.encVault.iter) { const v = await tryDec(rec.encVault, password); if (v) rec.encVault = await encryptVaultData(v, password); } // nâng két cũ lên mức mã hoá mới
+      rec.gmail = email; rec.username = key; rec.passHash = await passHashOf(password, key);
       rec.stats = Object.assign({ streak: 0, scans: 0, masked: 0 }, rec.stats);
       rec.profile = Object.assign(defaultProfile(key), rec.profile || {}, { lastLogin: Date.now() });
       db = getUsersDB(); db[key] = rec; orig.save(db);
-      setMeta(key, row ? { uid, version: row.updated_at, base: theirs } : { uid, base: null });
-      next = { uid, key, email, pass, name: (theirs && theirs.username) || key };
+      setMeta(key, row ? { uid, version: row.updated_at, base: theirs, legacy: op.legacy } : { uid, base: null });
+      next = { uid, key, email, pass, pw: password, name: (theirs && theirs.username) || key };
       remember(); await enterWorkspace(key, password);
     } catch (err) {
       console.error(err); authErr('login-err', 'Không thể đăng nhập: ' + (err.message || err));
@@ -286,7 +303,7 @@
     e.preventDefault();
     const token = gE('fp-otp').value.trim(), np = gE('fp-new-pass').value, email = FP.user, btn = gE('fp-verify-btn');
     authErr('fp-err-2', '');
-    if (np.length < 8) return authErr('fp-err-2', 'Mật khẩu mới cần tối thiểu 8 ký tự.');
+    if (weakPw(np)) return authErr('fp-err-2', 'Mật khẩu mới cần tối thiểu 8 ký tự và ít nhất 3 trong 4 nhóm (hoa/thường, số, ký tự đặc biệt).');
     try {
       authBusy(btn, true, 'Đang xác minh…');
       if (!FP.verified) {
@@ -299,7 +316,10 @@
       const uid = upd.data.user.id;
       const { data: row, error } = await sb.from('vaults').select('data').eq('user_id', uid).maybeSingle();
       if (error) throw error;
-      if (row) await run(sb.from('vaults').update({ data: Object.assign(row.data, { encVault: await encryptVaultData([], np) }), updated_at: new Date().toISOString() }).eq('user_id', uid));
+      // Phần mã hoá bằng mật khẩu cũ không mở được nữa nên bỏ đi; streak và điểm được giữ lại
+      let nd = null;
+      if (row) { const { priv, gmail, profile, ...rest } = row.data; rest.encVault = await encryptVaultData([], np); nd = !priv && profile ? await seal({ ...rest, gmail, profile }, np) : rest; }
+      if (row) await run(sb.from('vaults').update({ data: nd, updated_at: new Date().toISOString() }).eq('user_id', uid));
       await sb.auth.signOut({ scope: 'local' }); FP.verified = false;
       fpReset(); switchAuthMode('login'); gE('login-user').value = email;
       showToast(row ? 'Đã đặt lại mật khẩu. Hãy đăng nhập.' : 'Đã đặt mật khẩu cho Gmail này. Hãy đăng nhập.', 'success');
@@ -311,13 +331,13 @@
   window.changeMasterPassword = async function () {
     const op = gE('settings-old-pass').value, np = gE('settings-new-pass').value, S = sess;
     if (currentUser !== 'demo' && !S && getMeta(currentUser)) return showToast('Cần có mạng để đổi mật khẩu tài khoản đồng bộ.', 'warn');
-    if (!S || op !== currentMasterPassword || np.length < 6 || np === op) return orig.changePw();
+    if (!S || op !== currentMasterPassword || weakPw(np) || np === op) return orig.changePw();
     try {
       await lock(async () => {
         if (!await doSync(S)) throw new Error('chưa đồng bộ được với máy chủ.');
         const pass = await cloudPass(S.email, np), { error } = await sb.auth.updateUser({ password: pass });
         if (error) throw error;
-        S.pass = pass; S.oldPw = op; gE('settings-old-pass').value = op; gE('settings-new-pass').value = np;
+        S.pass = pass; S.pw = np; S.oldPw = op; gE('settings-old-pass').value = op; gE('settings-new-pass').value = np;
         await orig.changePw(); if (await doSync(S)) S.oldPw = null;
       });
     } catch (err) { showToast(S.oldPw ? 'Đã đổi mật khẩu, két sẽ đồng bộ khi có mạng lại. Hãy giữ ứng dụng mở.' : 'Chưa đổi được mật khẩu: ' + err.message, S.oldPw ? 'warn' : 'error'); }
@@ -329,7 +349,29 @@
   window.logoutUser = function () {
     const S = sess; if (S) sync(); // gửi nốt thay đổi cuối
     end(); next = null; orig.logout();
-    lock(() => sb.auth.signOut({ scope: 'local' }));
+    lock(() => sb.auth.signOut({ scope: 'local' })).catch(() => { }).then(() => { if (!sess) clearKdfCache(); });
+  };
+
+  // ---- Xoá tài khoản ----
+  window.deleteMyAccount = function () {
+    const S = sess, inp = gE('settings-del-pass');
+    if (currentUser === 'demo') return showToast('Tài khoản Demo không cần xóa.', 'info');
+    if (!S) return showToast('Hãy đăng nhập lại khi có mạng để xóa tài khoản.', 'warn');
+    if (inp.value !== currentMasterPassword) return showToast('Mật khẩu hiện tại không đúng.', 'error');
+    inp.value = '';
+    openCustomModal({
+      title: 'Xóa vĩnh viễn tài khoản?', confirmText: 'Xóa vĩnh viễn',
+      body: 'Toàn bộ dữ liệu của ' + S.email + ' trên máy chủ và trên thiết bị này sẽ bị xóa ngay. Không thể khôi phục.',
+      onConfirm: () => lock(async () => {
+        if (!await ensureAuth(S)) throw new Error('Hãy đăng nhập lại rồi thử lại.');
+        const { error } = await sb.rpc('delete_my_account');
+        if (error) throw new Error(error.code === 'PGRST202' ? 'Máy chủ chưa bật chức năng xóa tài khoản.' : isNet(error) ? 'Không kết nối được máy chủ.' : error.message);
+        end(); logoutUser();
+        const db = getUsersDB(); delete db[S.key]; orig.save(db); setMeta(S.key, null);
+        if (localStorage.getItem('pclip_last_user') === S.key) localStorage.removeItem('pclip_last_user');
+        gE('login-user').value = ''; renderRecentAccounts(); showToast('Đã xóa tài khoản và dữ liệu trên máy chủ.', 'success');
+      }).catch(e => showToast('Chưa xóa được: ' + e.message, 'error'))
+    });
   };
 
   // Khôi phục từ tệp .pclip: đăng nhập lại để gộp với bản trên máy chủ

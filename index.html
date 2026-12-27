@@ -2,6 +2,9 @@
 <html lang="vi" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <!-- BẢO MẬT: chỉ cho phép mã và kết nối tới các địa chỉ dưới đây. Đổi dự án Supabase hoặc thêm thư viện thì phải sửa dòng này. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/jsqr@1.4.0/ https://cdn.jsdelivr.net/npm/jszip@3.10.1/ https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/ https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/ https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2 https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://truqmflaqayovpjgeuvl.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://storage.googleapis.com/mediapipe-models/ https://huggingface.co https://*.huggingface.co https://*.hf.co https://fonts.googleapis.com https://fonts.gstatic.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href; } catch (e) { } }</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#06070B" />
   <meta name="description" content="Privacy Clip — công cụ bảo vệ quyền riêng tư, xử lý ảnh, PDF và dữ liệu ngay trên trình duyệt." />
@@ -15,36 +18,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            linear: {
-              bg: '#06070B',
-              surface: '#0B0D14',
-              card: '#0F111A',
-              accent: '#5E6AD2',
-              glow: '#7C85F2',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <!-- Thư viện xử lý cục bộ trên trình duyệt -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
   <!-- SUPABASE: thư viện kết nối -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 
 <!-- SUPABASE: thông tin cấu hình dự án -->
 <script src="./supabase-config.js"></script>
@@ -488,6 +468,8 @@
     }
     #pwa-dismiss { flex:none; color:#94A3B8; padding:4px; font-size:18px; line-height:1; }
   </style>
+  <!-- Tailwind v3.4.17 đã biên dịch sẵn. Dùng lớp Tailwind MỚI chưa có trong file này thì phải biên dịch lại. -->
+  <link rel="stylesheet" href="./tailwind.css" />
 </head>
 <body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
@@ -949,7 +931,7 @@
 
           <!-- KHÔI PHỤC -->
           <div id="form-recover" class="hidden space-y-4">
-            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 text-[11.5px] text-amber-200 leading-relaxed">Két PII được mã hoá bằng mật khẩu cũ nên <b>sẽ bị xoá</b> khi đặt lại mật khẩu. Hồ sơ cá nhân hoá, thống kê và kỷ lục game vẫn được giữ.</div>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 text-[11.5px] text-amber-200 leading-relaxed">Két PII được mã hoá bằng mật khẩu cũ nên <b>sẽ bị xoá</b> khi đặt lại mật khẩu. Streak, thống kê và kỷ lục game vẫn được giữ. Tên, ảnh đại diện và thông tin hồ sơ chỉ giữ được nếu còn lưu trên thiết bị này.</div>
             <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-white/[0.03] border hairline text-xs font-medium">
               <button type="button" id="rec-tab-mail" onclick="recoverTab('mail')" class="py-2 rounded-lg bg-white/10 text-white transition">📧 Qua Gmail</button>
               <button type="button" id="rec-tab-code" onclick="recoverTab('code')" class="py-2 rounded-lg text-slate-400 hover:text-white transition">🔑 Dùng mã khôi phục</button>
@@ -1893,7 +1875,7 @@
             <h3 class="text-base font-semibold text-white">🔑 Đổi mật khẩu & Mã hóa lại Vault</h3>
             <p class="text-xs text-slate-400">Toàn bộ dữ liệu trong PII Vault sẽ được tự động giải mã và tái mã hóa bằng mật khẩu mới.</p>
             <input id="settings-old-pass" type="password" placeholder="Mật khẩu hiện tại" class="w-full px-3.5 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white" />
-            <input id="settings-new-pass" type="password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" class="w-full px-3.5 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white" />
+            <input id="settings-new-pass" type="password" placeholder="Mật khẩu mới (tối thiểu 8 ký tự)" class="w-full px-3.5 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white" />
             <button onclick="changeMasterPassword()" class="px-4 py-2 rounded-xl text-xs font-semibold linear-btn-secondary text-white">
               Cập nhật mật khẩu
             </button>
@@ -1906,6 +1888,14 @@
             <input id="settings-gmail-new" type="email" autocapitalize="none" placeholder="Gmail mới (@gmail.com)" class="w-full px-3.5 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white" />
             <input id="settings-gmail-pass" type="password" placeholder="Mật khẩu hiện tại để xác nhận" class="w-full px-3.5 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white" />
             <button onclick="changeGmail()" class="px-4 py-2 rounded-xl text-xs font-semibold linear-btn-secondary text-white">Cập nhật Gmail</button>
+          </div>
+
+          <!-- Xoá tài khoản -->
+          <div class="md:col-span-2 bg-[#0B0D14] border border-rose-500/20 rounded-2xl p-5 space-y-3.5">
+            <h3 class="text-base font-semibold text-white">🗑️ Xóa tài khoản và dữ liệu trên máy chủ</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Xóa vĩnh viễn Gmail, hồ sơ, két PII, streak và điểm của bạn trên máy chủ và trên thiết bị này. Không khôi phục được. Lịch sử quét lưu riêng trên máy thì xóa ở mục Lịch sử.</p>
+            <input id="settings-del-pass" type="password" autocomplete="off" placeholder="Nhập mật khẩu hiện tại để xác nhận" class="w-full px-3.5 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white" />
+            <button type="button" onclick="deleteMyAccount()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-200">Xóa tài khoản</button>
           </div>
 
           <!-- Xuất & Khôi phục tệp sao lưu mã hóa (.pclip) -->
@@ -2061,7 +2051,7 @@ const _sha = (() => {
       };
     })();
     const _hasSubtle = () => !!(window.crypto && crypto.subtle);
-    const _te = new TextEncoder(), _b64 = u => btoa(String.fromCharCode(...u)), _unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    const _te = new TextEncoder(), _b64 = u => { let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); }, _unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
     const _cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; };
     const _hex = u => Array.from(u).map(b => b.toString(16).padStart(2, '0')).join('');
     async function sha256Hex(str) {
@@ -2081,31 +2071,47 @@ const _sha = (() => {
       const ks = fbStream(key, iv, ct.length); return JSON.parse(new TextDecoder().decode(ct.map((b, i) => b ^ ks[i])));
     }
 
-        async function deriveAesKey(password, saltBytes) {
+    // Két mới dùng 600.000 vòng PBKDF2; két cũ (không ghi iter) vẫn mở được bằng 100.000 vòng.
+    const KDF_ITER = 600000, _kdfCache = new Map(); let _kdfSalt = null;
+    function clearKdfCache() { _kdfCache.clear(); _kdfSalt = null; }
+    async function passHashOf(pw, username) {
+      if (!_hasSubtle()) return sha256Hex(pw + ':' + username);
+      const k = await crypto.subtle.importKey('raw', _te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+      return 'p2$' + _hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: KDF_ITER, salt: _te.encode('pclip-local-v2:' + username) }, k, 256)));
+    }
+    async function passMatches(pw, username, stored) {
+      if (!stored) return false;
+      return stored === (stored.startsWith('p2$') ? await passHashOf(pw, username) : await sha256Hex(pw + ':' + username));
+    }
+    async function deriveAesKey(password, saltBytes, iterations = 100000) {
+      const id = iterations + ':' + _b64(saltBytes) + ':' + password; if (_kdfCache.has(id)) return _kdfCache.get(id);
       const baseKey = await crypto.subtle.importKey(
         'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
       );
-      return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
         baseKey,
         { name: 'AES-GCM', length: 256 },
         false,
         ['encrypt', 'decrypt']
       );
+      if (_kdfCache.size > 20) _kdfCache.clear();
+      _kdfCache.set(id, key); return key;
     }
 
 async function encryptVaultData(plainObj, password) {
       if (!_hasSubtle()) return fbEnc(plainObj, password);
-      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await deriveAesKey(password, salt);
+      if (!_kdfSalt || _kdfSalt.pw !== password) _kdfSalt = { pw: password, salt: crypto.getRandomValues(new Uint8Array(16)) };
+      const salt = _kdfSalt.salt, iv = crypto.getRandomValues(new Uint8Array(12)), key = await deriveAesKey(password, salt, KDF_ITER);
       const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, _te.encode(JSON.stringify(plainObj)));
-      return { salt: _b64(salt), iv: _b64(iv), data: _b64(new Uint8Array(cipher)) };
+      return { iter: KDF_ITER, salt: _b64(salt), iv: _b64(iv), data: _b64(new Uint8Array(cipher)) };
     }
 
     async function decryptVaultData(encObj, password) {
       if (!encObj || !encObj.data) return [];
       if (encObj.alg === 'sc1') return fbDec(encObj, password);
       if (!_hasSubtle()) throw new Error('Két này mã hoá AES-GCM, cần mở bằng https hoặc localhost để giải mã.');
-      const key = await deriveAesKey(password, _unb64(encObj.salt));
+      const key = await deriveAesKey(password, _unb64(encObj.salt), Math.min(Number(encObj.iter) || 100000, 5000000));
       return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: _unb64(encObj.iv) }, key, _unb64(encObj.data))));
     }
 
@@ -2131,10 +2137,10 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
     function defaultProfile(u) { return { display: u, email: '', role: 'other', age: '', purposes: [], platforms: [], level: 'balanced', style: 'frost', intensity: 80, accent: 'indigo', watermark: DEF_WM, autoRec: false, avatar: { type: 'emoji', value: '🦊', color: '#6366F1' }, created: Date.now() }; }
     function getProfile(u) { const d = (getUsersDB()[u] || {}).profile || {}; return Object.assign(defaultProfile(u), d); }
     function avatarHTML(av, name, sz = 36) {
-      av = av || {}; const st = `width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .5)}px`;
-      if (av.type === 'img') return `<img src="${av.value}" style="${st};object-fit:cover" class="rounded-full flex-none" alt="">`;
+      av = av || {}; const col = /^#[0-9a-f]{3,8}$/i.test(av.color || '') ? av.color : '#6366F1', st = `width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .5)}px`;
+      if (av.type === 'img' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(av.value || '')) return `<img src="${av.value}" style="${st};object-fit:cover" class="rounded-full flex-none" alt="">`;
       const t = av.type === 'initials' ? ((name || '?').trim().split(/\s+/).slice(-2).map(x => x[0]).join('').toUpperCase() || '?') : (av.value || '🦊');
-      return `<span style="${st};background:${av.color || '#6366F1'}" class="avatar">${t}</span>`;
+      return `<span style="${st};background:${col}" class="avatar">${escapeHtml(String(t).slice(0, 12))}</span>`;
     }
     function applyAccent(k) {
       const a = ACCENTS[k] || ACCENTS.indigo; let st = document.getElementById('accent-style'); if (!st) { st = document.createElement('style'); st.id = 'accent-style'; document.head.appendChild(st); }
@@ -2288,7 +2294,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
           FP.tries++; if (FP.tries >= 5) { fpReset(); authErr('fp-err-1', 'Nhập sai quá 5 lần, mã đã bị huỷ. Vui lòng gửi mã mới.'); } else authErr('fp-err-2', `Mã không đúng (${FP.tries}/5 lần).`); return;
         }
         const db = getUsersDB(), user = db[FP.user], username = FP.user; if (!user) { fpReset(); return; }
-        user.passHash = await sha256Hex(np + ':' + username); user.encVault = await encryptVaultData([], np); saveUsersDB(db); fpReset();
+        user.passHash = await passHashOf(np, username); user.encVault = await encryptVaultData([], np); saveUsersDB(db); fpReset();
         showToast('Đặt lại mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.', 'success'); gE('login-user').value = username; gE('login-pass').value = ''; switchAuthMode('login');
       } catch (err) { console.error(err); authErr('fp-err-2', 'Lỗi: ' + (err.message || err)); }
       finally { authBusy(btn, false); }
@@ -2307,7 +2313,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
       const g = normGmail(gE('settings-gmail-new').value), pw = gE('settings-gmail-pass').value, db = getUsersDB(), u = db[currentUser];
       if (!u) { showToast('Tài khoản Demo không hỗ trợ đổi Gmail.', 'error'); return; }
       if (!isGmail(g)) { showToast('Gmail không hợp lệ (cần đuôi @gmail.com).', 'error'); return; }
-      if (await sha256Hex(pw + ':' + currentUser) !== u.passHash) { showToast('Mật khẩu hiện tại không đúng.', 'error'); return; }
+      if (!await passMatches(pw, currentUser, u.passHash)) { showToast('Mật khẩu hiện tại không đúng.', 'error'); return; }
       u.gmail = g; saveUsersDB(db); gE('settings-gmail-new').value = ''; gE('settings-gmail-pass').value = ''; ensureGmail(); showToast('Đã cập nhật Gmail khôi phục.', 'success');
     }
 
@@ -2365,7 +2371,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
         const profile = Object.assign(pfRead('reg'), { created: Date.now(), lastLogin: Date.now() }); if (!profile.email) profile.email = normGmail(gE('reg-gmail').value); const v = id => gE(id).value.trim(), t0 = Date.now();
         const vault = [['Họ tên', v('reg-v-name')], ['Số ĐT', v('reg-v-phone')], ['Email', v('reg-v-email') || profile.email], ['Số CCCD', v('reg-v-cccd')], ['Địa chỉ', v('reg-v-addr')]].filter(x => x[1]).map((x, i) => ({ id: t0 + i, label: x[0], value: x[1] }));
         const recoveryCode = generateRecoveryCode();
-        db[username] = { username, gmail: normGmail(gE('reg-gmail').value), passHash: await sha256Hex(password + ':' + username), recHash: await sha256Hex(recoveryCode), encVault: await encryptVaultData(vault, password), stats: { streak: 1, scans: 0, masked: 0 }, geminiKey: '', profile };
+        db[username] = { username, gmail: normGmail(gE('reg-gmail').value), passHash: await passHashOf(password, username), recHash: await sha256Hex(recoveryCode), encVault: await encryptVaultData(vault, password), stats: { streak: 1, scans: 0, masked: 0 }, geminiKey: '', profile };
         saveUsersDB(db); localStorage.setItem('pclip_last_user', username);
         const txt = `PRIVACY CLIP - MÃ KHÔI PHỤC\nTài khoản: ${username}\nMã khôi phục: ${recoveryCode}\nLưu ở nơi an toàn, không chia sẻ cho ai.`;
         openCustomModal({
@@ -2383,8 +2389,8 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
       try {
         authBusy(btn, true, 'Đang kiểm tra…');
         if (username === 'demo' && (password === 'demo123' || password === 'demo')) { await loginDemoAccount(); return; }
-        const db = getUsersDB(), user = db[username], h = await sha256Hex(password + ':' + username);
-        if (!user || user.passHash !== h) { loginFailCount++; if (loginFailCount >= 5) startAuthLockout(); else authErr('login-err', `Sai tên đăng nhập hoặc mật khẩu (${loginFailCount}/5 lần).`); return; }
+        const db = getUsersDB(), user = db[username];
+        if (!user || !await passMatches(password, username, user.passHash)) { loginFailCount++; if (loginFailCount >= 5) startAuthLockout(); else authErr('login-err', `Sai tên đăng nhập hoặc mật khẩu (${loginFailCount}/5 lần).`); return; }
         loginFailCount = 0; if (gE('login-remember').checked) localStorage.setItem('pclip_last_user', username); else localStorage.removeItem('pclip_last_user');
         user.profile = Object.assign(defaultProfile(username), user.profile || {}, { lastLogin: Date.now() }); saveUsersDB(db); await enterWorkspace(username, password);
       } catch (err) { console.error(err); authErr('login-err', 'Không thể đăng nhập: ' + (err.message || err)); }
@@ -2418,7 +2424,7 @@ async function handleRecover(e) {
         authBusy(btn, true, 'Đang xác minh…'); const db = getUsersDB(), user = db[username];
         if (!user) { authErr('rec-err', 'Không tìm thấy tài khoản này trên thiết bị.'); return; }
         if (await sha256Hex(code) !== user.recHash) { authErr('rec-err', 'Mã khôi phục không chính xác.'); return; }
-        user.passHash = await sha256Hex(np + ':' + username); user.encVault = await encryptVaultData([], np); saveUsersDB(db);
+        user.passHash = await passHashOf(np, username); user.encVault = await encryptVaultData([], np); saveUsersDB(db);
         showToast('Đặt lại mật khẩu thành công! Hãy đăng nhập bằng mật khẩu mới.', 'success'); gE('login-user').value = username; gE('login-pass').value = ''; switchAuthMode('login');
       } catch (err) { console.error(err); authErr('rec-err', 'Lỗi: ' + (err.message || err)); }
       finally { authBusy(btn, false); }
@@ -3753,10 +3759,11 @@ async function runAutoScan(mode) {
       return results;
     }
 
+const TESS_OPTS = { workerBlobURL: true, workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1' }; // khoá phiên bản
 async function detectSensitiveTextOCR(canvas) {
       const out = []; if (!window.Tesseract) return out;
       try {
-        const worker = await Tesseract.createWorker('vie+eng', 1, { workerBlobURL: true, logger: m => { if (m.status === 'recognizing text') setScanProgress(true, 'Đang đọc văn bản OCR tiếng Việt...', Math.round(70 + m.progress * 25)); } }, { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js', langPath: 'https://tessdata.projectnaptha.com/4.0.0', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/tesseract-core.wasm.js', gzip: true });
+        const worker = await Tesseract.createWorker('vie+eng', 1, { ...TESS_OPTS, logger: m => { if (m.status === 'recognizing text') setScanProgress(true, 'Đang đọc văn bản OCR tiếng Việt...', Math.round(70 + m.progress * 25)); } });
         const { data } = await worker.recognize(canvas); await worker.terminate();
         const legacy = /(0\d{8,10}|\d{12}|\d{4}\s?\d{4}\s?\d{4}|sđt|cccd|cmnd|địa chỉ|người nhận|mã đơn|stk|cvv|exp|@)/i;
         (data.lines || []).forEach(line => {
@@ -3786,9 +3793,9 @@ async function detectSensitiveTextOCR(canvas) {
       const base64 = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
       const prompt = `Analyze this image (${canvas.width}x${canvas.height}px) for sensitive PII (faces, QR codes, phone numbers, ID cards, bank card numbers, home addresses). Return ONLY a JSON array of objects with keys: label (string), x (number), y (number), w (number), h (number).`;
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
           contents: [{
             parts: [
@@ -4216,7 +4223,7 @@ async function detectSensitiveTextOCR(canvas) {
       window._textSource = file.name;
       if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
         const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise;
         let fullText = '';
         for (let p = 1; p <= Math.min(pdf.numPages, 15); p++) {
           const page = await pdf.getPage(p);
@@ -4508,7 +4515,7 @@ const HIST_KINDS = { all: 'Tất cả', image: '🖼️ Ảnh', text: '📝 Văn
       if (!blob) { body.textContent = 'Không tìm thấy file này (có thể đã bị xóa).'; return; }
       if (/pdf/i.test(f.type || '')) {
         try {
-          const pdf = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise; if (st.dead) { pdf.destroy(); return; }
+          const pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: await blob.arrayBuffer() }).promise; if (st.dead) { pdf.destroy(); return; }
           st.pdf = pdf; body.innerHTML = ''; body.className += ' space-y-4';
           const w = Math.max(280, Math.min(body.clientWidth - 24, 900)), dpr = Math.min(2, window.devicePixelRatio || 1);
           for (let n = 1; n <= pdf.numPages; n++) {
@@ -4857,12 +4864,12 @@ const gE = id => document.getElementById(id);
         showToast('Mật khẩu hiện tại không chính xác.', 'error');
         return;
       }
-      if (newPw.length < 6) {
-        showToast('Mật khẩu mới cần tối thiểu 6 ký tự.', 'warn');
+      if (newPw.length < 8 || pwChecks(newPw).filter(c => c[0]).length < 3) {
+        showToast('Mật khẩu mới cần tối thiểu 8 ký tự và ít nhất 3 trong 4 nhóm (hoa/thường, số, ký tự đặc biệt).', 'warn');
         return;
       }
       const db = getUsersDB();
-      db[currentUser].passHash = await sha256Hex(newPw + ':' + currentUser);
+      db[currentUser].passHash = await passHashOf(newPw, currentUser);
       db[currentUser].encVault = await encryptVaultData(buildVaultPayload(), newPw);
       saveUsersDB(db);
       currentMasterPassword = newPw;
@@ -6056,9 +6063,9 @@ const gE = id => document.getElementById(id);
     //  • Luồng chính: render PDF (pdf.js), nhận diện mặt (FaceDetector / MediaPipe), OCR (Tesseract chạy trong Worker riêng của nó)
     //  • Kết quả đóng gói bằng JSZip, không file nào được tải lên máy chủ
     // =====================================================================
-    function batchWorkerMain() {
+    function batchWorkerMain(self, importScripts) {
       let jsqrOk = false;
-      try { importScripts('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'); jsqrOk = typeof jsQR === 'function'; } catch (e) { }
+      try { importScripts('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'); jsqrOk = typeof jsQR === 'function'; } catch (e) { }
       const SOLID = '#07080C', PRI = { face: 3, qr: 2, pii: 1 };
 
       function pad(b, k) {
@@ -6232,12 +6239,12 @@ const gE = id => document.getElementById(id);
         postMessage(msg) { setTimeout(() => { try { if (fake.onmessage) Promise.resolve(fake.onmessage({ data: msg })).catch(err => { if (w.onerror) w.onerror({ message: String((err && err.message) || err) }); }); } catch (err) { if (w.onerror) w.onerror({ message: String((err && err.message) || err) }); } }, 0); },
         terminate() { w.onmessage = null; fake.onmessage = null; }
       };
-      new Function('self', 'importScripts', '(' + batchWorkerMain.toString() + ')()')(fake, () => { });
+      batchWorkerMain(fake, () => { });
       return w;
     }
     class BatchPool {
       constructor(n) {
-        this.url = URL.createObjectURL(new Blob(['(' + batchWorkerMain.toString() + ')()'], { type: 'text/javascript' }));
+        this.url = URL.createObjectURL(new Blob(['(' + batchWorkerMain.toString() + ')(self, u => importScripts(u))'], { type: 'text/javascript' }));
         this.seq = 0; this.pending = new Map(); this.closed = false; this.workers = []; this.inline = false;
         this.readyP = this._start(n);
       }
@@ -6340,15 +6347,15 @@ const gE = id => document.getElementById(id);
       if (!window.Tesseract) throw new Error('Tesseract chưa tải');
       if (!batchState.ocr) {
         batchState.ocr = (async () => {
-          const tries = [['vie+eng', 'https://tessdata.projectnaptha.com/4.0.0'], ['vie+eng', 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'], ['eng', 'https://cdn.jsdelivr.net/gh/naptha/tessdata@gh-pages/4.0.0'], ['eng', 'https://tessdata.projectnaptha.com/4.0.0']];
+          const tries = ['vie+eng', 'eng'];
           let lastErr = null;
-          for (const [lang, langPath] of tries) {
+          for (const lang of tries) {
             try {
               const sch = Tesseract.createScheduler();
-              for (let i = 0; i < n; i++) sch.addWorker(await Tesseract.createWorker(lang, 1, { workerBlobURL: true }, { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js', langPath, corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/tesseract-core.wasm.js', gzip: true }));
+              for (let i = 0; i < n; i++) sch.addWorker(await Tesseract.createWorker(lang, 1, TESS_OPTS));
               if (lang === 'eng') showToast('Không tải được dữ liệu OCR tiếng Việt — đang dùng OCR tiếng Anh (vẫn che được số, email…).', 'warn');
               return sch;
-            } catch (e) { lastErr = e; console.warn('OCR thử lại với nguồn khác:', lang, langPath, e); }
+            } catch (e) { lastErr = e; console.warn('OCR thử lại với nguồn khác:', lang, e); }
           }
           throw lastErr || new Error('Không khởi tạo được OCR');
         })().catch(e => { batchState.ocr = null; throw e; });
@@ -6548,7 +6555,7 @@ const gE = id => document.getElementById(id);
       }
     }
     async function batchVerifyFlattened(buf) {
-      const doc = await pdfjsLib.getDocument({ data: buf }).promise; let chars = 0; const pages = doc.numPages;
+      const doc = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise; let chars = 0; const pages = doc.numPages;
       try {
         for (let p = 1; p <= pages; p++) { const pg = await doc.getPage(p), tc = await pg.getTextContent(); chars += tc.items.reduce((s, i) => s + (i.str || '').length, 0); pg.cleanup(); }
         let att = 0; try { const a = await doc.getAttachments(); att = a ? Object.keys(a).length : 0; } catch { }
@@ -6591,7 +6598,7 @@ const gE = id => document.getElementById(id);
         await batchProcessUnit({ item: it, kind: 'image', idx: 0 }, opts, ctx);
       } else {
         try {
-          it.pdf = await pdfjsLib.getDocument({ data: await it.file.arrayBuffer() }).promise;
+          it.pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: await it.file.arrayBuffer() }).promise;
           it.pages = it.pdf.numPages;
           if (it.pages > BATCH_LIMITS.pdfPages) throw new Error(`PDF quá dài (${it.pages} trang, tối đa ${BATCH_LIMITS.pdfPages}).`);
         } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'PDF có mật khẩu — hãy gỡ mật khẩu rồi thêm lại.' : ((e && e.message) || 'Không đọc được PDF')); }
@@ -7094,6 +7101,6 @@ const gE = id => document.getElementById(id);
     }
   })();
   </script>
-<script src="./cloud-sync.js?v=2"></script>
+<script src="./cloud-sync.js?v=3"></script>
 </body>
 </html>

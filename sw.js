@@ -1,9 +1,10 @@
 // Privacy Clip: chạy khi mất mạng. Đổi số phiên bản ở CACHE_NAME mỗi khi muốn xoá sạch bộ nhớ đệm cũ.
-const CACHE_NAME = "privacy-clip-v8-shell-1";
+const CACHE_NAME = "privacy-clip-v9-shell-1";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./cloud-sync.js?v=2",
+  "./cloud-sync.js?v=3",
+  "./tailwind.css",
   "./supabase-config.js",
   "./manifest.json",
   "./icon.svg",
@@ -57,7 +58,7 @@ self.addEventListener("fetch", event => {
 
     // Thư viện từ CDN: dùng bản đã lưu trước cho nhanh.
     const cached = await cache.match(request);
-    if (cached) return cached;
+    if (cached && !(cached.type === "opaque" && request.mode === "cors")) return cached;
     try {
       return save(await fetch(request));
     } catch (error) {
