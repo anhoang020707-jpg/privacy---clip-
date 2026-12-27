@@ -1,7 +1,10 @@
-const CACHE_NAME = "privacy-clip-v7-shell-1";
+// Privacy Clip: chạy khi mất mạng. Đổi số phiên bản ở CACHE_NAME mỗi khi muốn xoá sạch bộ nhớ đệm cũ.
+const CACHE_NAME = "privacy-clip-v8-shell-1";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./cloud-sync.js?v=2",
+  "./supabase-config.js",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -11,7 +14,7 @@ const APP_SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    await cache.addAll(APP_SHELL.map(url => new Request(url, { cache: "reload" })));
     await self.skipWaiting();
   })());
 });
@@ -32,31 +35,32 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
+  // Dữ liệu tài khoản và API có khoá: luôn hỏi thẳng máy chủ, KHÔNG BAO GIỜ lưu đệm.
+  if (url.hostname.endsWith(".supabase.co") || request.headers.has("authorization") || request.headers.has("apikey")) return;
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request, { ignoreSearch: false });
+    const save = response => {
+      if (response && (response.ok || response.type === "opaque")) event.waitUntil(cache.put(request, response.clone()));
+      return response;
+    };
 
-    // Cache-first for the app shell and previously cached resources.
-    if (cached) {
-      event.waitUntil(fetch(request).then(response => {
-        if (response && (response.ok || response.type === "opaque")) {
-          return cache.put(request, response.clone());
-        }
-      }).catch(() => {}));
-      return cached;
+    // File của ứng dụng: lấy bản mới trên mạng trước, mất mạng mới dùng bản đã lưu.
+    if (url.origin === self.location.origin) {
+      try {
+        return save(await fetch(request, { cache: "no-cache" }));
+      } catch (error) {
+        return (await cache.match(request)) ||
+          (request.mode === "navigate" && await cache.match("./index.html")) || Response.error();
+      }
     }
 
+    // Thư viện từ CDN: dùng bản đã lưu trước cho nhanh.
+    const cached = await cache.match(request);
+    if (cached) return cached;
     try {
-      const response = await fetch(request);
-      if (response && (response.ok || response.type === "opaque")) {
-        // Runtime cache allows CDN libraries to remain available after first load.
-        event.waitUntil(cache.put(request, response.clone()));
-      }
-      return response;
+      return save(await fetch(request));
     } catch (error) {
-      if (request.mode === "navigate") {
-        return (await cache.match("./index.html")) || Response.error();
-      }
       return Response.error();
     }
   })());

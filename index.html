@@ -587,7 +587,7 @@
 
         <div class="fade-up d2"><div class="rot-line"><span>✨ Che sạch</span><b id="rot-word">mã QR</b><span>chỉ với 1 cú click</span></div></div>
         <p class="fade-up d2 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-9">
-          Tự động phát hiện và che mờ mã QR, khuôn mặt, CCCD, số điện thoại, tài khoản ngân hàng và liên kết theo dõi trước khi chia sẻ — ngay trên thiết bị của bạn, không gửi dữ liệu lên máy chủ.
+          Tự động phát hiện và che mờ mã QR, khuôn mặt, CCCD, số điện thoại, tài khoản ngân hàng và liên kết theo dõi trước khi chia sẻ — ngay trên thiết bị của bạn, không gửi ảnh hay văn bản lên máy chủ.
         </p>
 
         <div class="fade-up d3 flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-14">
@@ -609,7 +609,7 @@
         <div class="stat-tile"><b><span data-count="20">0</span>+</b><span>Mẫu PII Việt Nam</span></div>
         <div class="stat-tile"><b><span data-count="60">0</span> FPS</b><span>Studio che thời gian thực</span></div>
         <div class="stat-tile"><b><span data-count="100">0</span>%</b><span>Xử lý trên thiết bị</span></div>
-        <div class="stat-tile"><b><span data-count="0">0</span> KB</b><span>Dữ liệu gửi lên máy chủ</span></div>
+        <div class="stat-tile"><b><span data-count="0">0</span> KB</b><span>Ảnh, văn bản gửi lên máy chủ</span></div>
       </div>
       <div class="rv marquee max-w-5xl mx-auto mb-14">
         <div id="pii-marquee" class="marquee-track">
@@ -877,7 +877,7 @@
           <li class="flex gap-3"><span class="text-xl">🎯</span><span><b class="text-white">Gợi ý đúng nhu cầu.</b> Bán hàng, phụ huynh, sinh viên, freelancer… mỗi người một bộ mẫu và lời khuyên riêng.</span></li>
           <li class="flex gap-3"><span class="text-xl">🎛️</span><span><b class="text-white">Kiểu che mặc định của bạn.</b> Chọn sẵn kiểu, cường độ và watermark, mở là dùng ngay.</span></li>
           <li class="flex gap-3"><span class="text-xl">🗄️</span><span><b class="text-white">Két PII riêng.</b> Họ tên, SĐT, địa chỉ của bạn được mã hoá và tự động phát hiện khi quét.</span></li>
-          <li class="flex gap-3"><span class="text-xl">🔐</span><span><b class="text-white">Mã hoá trên thiết bị.</b> Không có máy chủ, mật khẩu không bao giờ rời khỏi trình duyệt.</span></li>
+          <li class="flex gap-3"><span class="text-xl">🔐</span><span><b class="text-white">Mã hoá trên thiết bị.</b> Két được khoá ngay trên máy bạn rồi mới đồng bộ, mật khẩu gốc không bao giờ rời khỏi trình duyệt.</span></li>
         </ul>
       </aside>
 
@@ -889,7 +889,7 @@
         <div class="bg-[#0B0D14] border hairline rounded-2xl p-5 sm:p-7 shadow-2xl">
           <div class="flex items-center gap-3 mb-5">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.5-7 9-4-.5-7-4.5-7-9V7l7-4z"/></svg></div>
-            <div><h2 class="text-lg font-bold text-white">Privacy Clip Vault</h2><p class="text-xs text-slate-400">Mã hóa cục bộ trên thiết bị của bạn</p></div>
+            <div><h2 class="text-lg font-bold text-white">Privacy Clip Vault</h2><p class="text-xs text-slate-400">Một tài khoản cho laptop và điện thoại</p></div>
           </div>
           <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.03] border hairline mb-5 text-xs font-medium">
             <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white/10 text-white transition">Đăng nhập</button>
@@ -937,7 +937,7 @@
                   <input id="reg-v-name" class="pf-in" placeholder="Họ và tên đầy đủ" /><input id="reg-v-phone" class="pf-in" placeholder="Số điện thoại" />
                   <input id="reg-v-email" class="pf-in" placeholder="Email" /><input id="reg-v-cccd" class="pf-in" placeholder="Số CCCD" />
                   <input id="reg-v-addr" class="pf-in sm:col-span-2" placeholder="Địa chỉ" /></div></details>
-              <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer"><input id="reg-terms" type="checkbox" class="accent-indigo-500 mt-0.5" /><span>Tôi hiểu dữ liệu chỉ lưu trên thiết bị này và <b class="text-white">sẽ lưu mã khôi phục</b> được cấp sau khi tạo tài khoản.</span></label>
+              <label class="flex items-start gap-2 text-xs text-slate-300 cursor-pointer"><input id="reg-terms" type="checkbox" class="accent-indigo-500 mt-0.5" /><span>Tôi đồng ý lưu Gmail, hồ sơ, thống kê và két đã mã hoá trên máy chủ để đồng bộ, và <b class="text-white">sẽ lưu mã khôi phục</b> được cấp sau khi tạo tài khoản.</span></label>
               <p id="reg-err-3" class="hidden auth-err"></p>
             </div>
             <div class="flex gap-2 mt-5">
@@ -1928,7 +1928,7 @@
               <div class="md:col-span-2 bg-[#0B0D14] border border-emerald-500/20 rounded-2xl p-5 md:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-semibold text-white">🛡️ Trung tâm Bảo mật Thông tin Cá nhân</h3>
-            <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-400/20 rounded-full px-2.5 py-1">● 0 KB Telemetry • Local-Only</span>
+            <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-400/20 rounded-full px-2.5 py-1">● 0 KB Telemetry • Ảnh ở lại máy</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <div class="rounded-xl bg-white/[0.03] border hairline p-3"><b class="text-xs text-white">① Xử lý 100% tại thiết bị</b><p class="text-[11px] text-slate-400 mt-1">Dữ liệu thao tác được xử lý trong RAM trình duyệt.</p></div>
@@ -3844,7 +3844,7 @@ async function detectSensitiveTextOCR(canvas) {
       <p>Trạng thái EXIF/GPS: <strong style="color:#34D399">Đã loại bỏ 100%</strong> | Tổng số vùng đã che: <strong>${studioState.regions.length}</strong></p>
       <table><thead><tr><th>#</th><th>Loại thông tin</th><th>Mức rủi ro</th><th>Vì sao cần che</th><th>Kiểu che</th><th>Tọa độ (X, Y, W, H)</th></tr></thead><tbody>
       ${studioState.regions.map((r, i) => `<tr><td>${i+1}</td>${auditCells(r)}<td>${Math.round(r.x)}, ${Math.round(r.y)}, ${Math.round(r.w)}, ${Math.round(r.h)}</td></tr>`).join('')}
-      </tbody></table></body></html>`;
+      </tbody></table><\/body><\/html>`;
     }
 
     function exportAuditReportHTML() {
@@ -7094,6 +7094,6 @@ const gE = id => document.getElementById(id);
     }
   })();
   </script>
-<script src="./cloud-sync.js"></script>
+<script src="./cloud-sync.js?v=2"></script>
 </body>
 </html>
