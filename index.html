@@ -490,7 +490,7 @@
 
   <!-- MODAL HỘP THOẠI TÙY CHỈNH (THAY THẾ ALERT/CONFIRM) -->
   <div id="custom-modal" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#0D1018] border hairline rounded-2xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-[#0D1018] border hairline rounded-2xl max-w-md w-full p-6 shadow-2xl" style="max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow-y:auto">
       <h3 id="modal-title" class="text-lg font-semibold text-white mb-2">Xác nhận</h3>
       <p id="modal-body" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
       <div id="modal-extra" class="mb-5"></div>
@@ -559,7 +559,7 @@
         <!-- Pill Badge phát sáng -->
         <div class="badge-glow fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 shadow-[0_0_25px_rgba(99,102,241,0.25)] mb-7">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-xs sm:text-sm font-medium text-slate-200">Phiên bản Thương mại 2026 • Xử lý 100% cục bộ trên trình duyệt</span>
+          <span class="text-xs sm:text-sm font-medium text-slate-200">Phiên bản Thương mại 2026 • Quét &amp; che ảnh ngay trên trình duyệt</span>
         </div>
 
         <h1 class="fade-up d1 text-4xl sm:text-6xl lg:text-[68px] font-extrabold tracking-[-0.035em] leading-[1.08] linear-text-gradient mb-6">
@@ -569,7 +569,7 @@
 
         <div class="fade-up d2"><div class="rot-line"><span>✨ Che sạch</span><b id="rot-word">mã QR</b><span>chỉ với 1 cú click</span></div></div>
         <p class="fade-up d2 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-9">
-          Tự động phát hiện và che mờ mã QR, khuôn mặt, CCCD, số điện thoại, tài khoản ngân hàng và liên kết theo dõi trước khi chia sẻ — ngay trên thiết bị của bạn, không gửi ảnh hay văn bản lên máy chủ.
+          Tự động phát hiện và che mờ mã QR, khuôn mặt, CCCD, số điện thoại, tài khoản ngân hàng và liên kết theo dõi trước khi chia sẻ — ngay trên thiết bị của bạn. Ảnh không được tải lên máy chủ của chúng tôi, và chỉ được gửi cho AI khi bạn bấm đồng ý.
         </p>
 
         <div class="fade-up d3 flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-14">
@@ -590,8 +590,8 @@
       <div class="rv grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto mb-8">
         <div class="stat-tile"><b><span data-count="20">0</span>+</b><span>Mẫu PII Việt Nam</span></div>
         <div class="stat-tile"><b><span data-count="60">0</span> FPS</b><span>Studio che thời gian thực</span></div>
-        <div class="stat-tile"><b><span data-count="100">0</span>%</b><span>Xử lý trên thiết bị</span></div>
-        <div class="stat-tile"><b><span data-count="0">0</span> KB</b><span>Ảnh, văn bản gửi lên máy chủ</span></div>
+        <div class="stat-tile"><b><span data-count="100">0</span>%</b><span>Bộ quét mặc định chạy trên thiết bị</span></div>
+        <div class="stat-tile"><b><span data-count="0">0</span> KB</b><span>Ảnh tải lên máy chủ của chúng tôi</span></div>
       </div>
       <div class="rv marquee max-w-5xl mx-auto mb-14">
         <div id="pii-marquee" class="marquee-track">
@@ -718,7 +718,7 @@
             <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300 mb-4">✨</div>
             <h3 class="text-base font-semibold text-white mb-2">Phân tích AI Gemini Vision</h3>
             <p class="text-sm text-slate-400 leading-relaxed">
-              Tùy chọn kết nối trực tiếp Gemini Vision API bằng khóa cá nhân của bạn để phát hiện ngữ cảnh nhạy cảm tinh vi trên hóa đơn, màn hình chat và tài liệu.
+              Tùy chọn, mặc định tắt: dùng khóa Gemini của riêng bạn để tìm thông tin nhạy cảm khó thấy. Chế độ này gửi ảnh sang Google nên luôn cho bạn xem trước và hỏi đồng ý mỗi lần.
             </p>
           </div>
           <div class="mt-5 text-xs font-mono text-cyan-300">BYOK (Bring Your Own Key)</div>
@@ -820,7 +820,7 @@
       <div class="cta-card rv">
         <p class="text-xs font-mono uppercase tracking-widest text-indigo-300 mb-3">SẴN SÀNG BẢO VỆ DỮ LIỆU CỦA BẠN?</p>
         <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight linear-text-gradient mb-4">Che sạch dữ liệu nhạy cảm<br class="hidden sm:block" /> <span class="shimmer-text">trước khi bấm Đăng</span></h2>
-        <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto mb-8">Miễn phí • Không cần cài đặt • Mọi thứ chạy ngay trong trình duyệt, không có gì rời khỏi thiết bị của bạn.</p>
+        <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto mb-8">Miễn phí • Không cần cài đặt • Ảnh được quét và che ngay trong trình duyệt. Tài khoản được đồng bộ qua máy chủ, trong đó hồ sơ và két đã mã hóa từ trên máy bạn.</p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
           <button onclick="loginDemoAccount()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl text-sm sm:text-base font-semibold linear-btn-primary btn-shine pulse-ring text-white">⚡ Mở Studio Dùng Thử Ngay</button>
           <button onclick="navigateTo('auth', 'register')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl text-sm sm:text-base font-medium linear-btn-secondary text-slate-200">Tạo tài khoản bảo mật</button>
@@ -1199,7 +1199,7 @@
               </div>
             </div>
             <div id="ctx-recommendation-box" class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-indigo-200 leading-relaxed">
-              Đề xuất: Sử dụng kiểu che <strong>Khảm Pixelate</strong>, bật quét QR + OCR + Khuôn mặt và tự động xóa siêu dữ liệu EXIF.
+              Đề xuất: Sử dụng kiểu che <strong>Bôi đen tuyệt đối</strong>, bật quét QR + OCR + Khuôn mặt và tự động xóa siêu dữ liệu EXIF.
             </div>
           </div>
 
@@ -1214,7 +1214,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <button onclick="applyPreset('fb_flex')" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-indigo-500/15 border hairline hover:border-indigo-400/40 text-left transition">
                 <div class="text-base mb-1">📦 Khoe đơn / Feedback</div>
-                <p class="text-xs text-slate-400">Che QR + SĐT + Địa chỉ bằng Pixelate</p>
+                <p class="text-xs text-slate-400">Bôi đen QR + SĐT + Địa chỉ</p>
               </button>
               <button onclick="applyPreset('kyc_id')" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-indigo-500/15 border hairline hover:border-indigo-400/40 text-left transition">
                 <div class="text-base mb-1">🪪 Gửi ảnh CCCD / KYC</div>
@@ -1226,7 +1226,7 @@
               </button>
               <button onclick="applyPreset('chat_screenshot')" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-indigo-500/15 border hairline hover:border-indigo-400/40 text-left transition">
                 <div class="text-base mb-1">💬 Chụp màn hình Chat</div>
-                <p class="text-xs text-slate-400">Mờ mịn Gaussian avatar & tên người gửi</p>
+                <p class="text-xs text-slate-400">Bôi đen SĐT, STK, địa chỉ, tên trong chat</p>
               </button>
               <button onclick="applyPreset('bank_receipt')" class="p-3.5 rounded-xl bg-white/[0.03] hover:bg-indigo-500/15 border hairline hover:border-indigo-400/40 text-left transition">
                 <div class="text-base mb-1">💳 Biên lai chuyển khoản</div>
@@ -1659,7 +1659,7 @@
                 <div class="flex items-center justify-between text-[11px] mb-1"><span id="batch-status" class="text-slate-400"></span><span id="batch-pct" class="font-mono text-indigo-300"></span></div>
                 <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div id="batch-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 transition-[width] duration-200" style="width:0%"></div></div>
               </div>
-              <button id="batch-download" type="button" onclick="batchDownload()" class="hidden w-full py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">⬇️ Tải lại file ZIP kết quả</button>
+              <button id="batch-download" type="button" onclick="batchDownload()" class="hidden w-full py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">⬇️ Tải file ZIP kết quả</button>
             </div>
             <div class="bg-[#0B0D14] border hairline rounded-2xl p-5 space-y-2">
               <h3 class="text-sm font-semibold text-white">Danh sách file</h3>
@@ -1731,7 +1731,7 @@
               <div class="font-semibold text-emerald-300">Cách dữ liệu được xóa vĩnh viễn</div>
               <p><b>PDF:</b> mỗi trang được vẽ ra ảnh, lớp che được ghi đè lên điểm ảnh, rồi xuất PDF mới chỉ gồm ảnh — không còn font, lớp text, chú thích, form hay metadata. Sau khi xuất, app mở lại PDF và kiểm chứng 0 ký tự text.</p>
               <p><b>Ảnh:</b> mã hóa lại từ điểm ảnh nên EXIF/GPS/thumbnail không còn.</p>
-              <p class="text-amber-200/90">Chỉ <b>Bôi đen</b> loại bỏ hoàn toàn thông tin bên dưới. Pixelate/Mờ vẫn giữ lại một phần hình dạng và có thể bị phục hồi gần đúng.</p>
+              <p class="text-amber-200/90">Các kiểu đặc (<b>Bôi đen</b>, Sọc, Nhãn, Chấm, Sticker) loại bỏ hoàn toàn thông tin bên dưới. Pixelate/Mờ vẫn giữ lại một phần hình dạng và có thể bị phục hồi gần đúng.</p>
             </div>
           </div>
         </div>
@@ -1793,7 +1793,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h3 class="text-base font-semibold text-white">Nhật ký Kiểm định Quyền riêng tư</h3>
-              <p class="text-xs text-slate-400">Lưu cục bộ trên trình duyệt (IndexedDB). Bấm vào một dòng để xem chi tiết: kiểu ảnh/văn bản, cấu hình, từng vùng che và kết quả — kèm nút <b>Mở file</b> để mở lại file đã che (ảnh/PDF, cả từng file trong xử lý hàng loạt).</p>
+              <p class="text-xs text-slate-400"><span id="hist-mode-note" class="text-emerald-300"></span> Bấm vào một dòng để xem chi tiết: kiểu ảnh/văn bản, cấu hình, từng vùng che và kết quả — kèm nút <b>Mở file</b> để mở lại file đã che (ảnh/PDF, cả từng file trong xử lý hàng loạt).</p>
             </div>
             <div class="flex gap-2">
               <button onclick="exportHistoryJSON()" class="px-3 py-1.5 rounded-xl text-xs linear-btn-secondary text-slate-200">⬇ Xuất JSON</button>
@@ -1921,7 +1921,7 @@
             <span class="text-[10px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-400/20 rounded-full px-2.5 py-1">● 0 KB Telemetry • Ảnh ở lại máy</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-            <div class="rounded-xl bg-white/[0.03] border hairline p-3"><b class="text-xs text-white">① Xử lý 100% tại thiết bị</b><p class="text-[11px] text-slate-400 mt-1">Dữ liệu thao tác được xử lý trong RAM trình duyệt.</p></div>
+            <div class="rounded-xl bg-white/[0.03] border hairline p-3"><b class="text-xs text-white">① Quét &amp; che ngay tại thiết bị</b><p class="text-[11px] text-slate-400 mt-1">Ảnh nằm trong RAM trình duyệt. Chỉ khi bạn đồng ý gửi cho AI thì ảnh mới rời máy.</p></div>
             <div class="rounded-xl bg-white/[0.03] border hairline p-3"><b class="text-xs text-white">② AES-256-GCM &amp; PBKDF2</b><p class="text-[11px] text-slate-400 mt-1">Vault mã hóa bằng Web Crypto và dẫn xuất khóa.</p></div>
             <div class="rounded-xl bg-white/[0.03] border hairline p-3"><b class="text-xs text-white">③ Tước bỏ EXIF &amp; GPS</b><p class="text-[11px] text-slate-400 mt-1">Xuất ảnh qua Canvas mới để không mang metadata gốc.</p></div>
             <div class="rounded-xl bg-white/[0.03] border hairline p-3"><b class="text-xs text-white">④ Quyền lãng quên tức thì</b><p class="text-[11px] text-slate-400 mt-1">Dùng tổ hợp phím Alt+X để kích hoạt xóa khẩn cấp.</p></div>
@@ -1932,7 +1932,7 @@
               <select id="privacy-autopurge-min" onchange="updateAutoPurgePolicy(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#07080D] border hairline text-xs text-white">
                 <option value="0">Tắt</option><option value="5">5 phút</option><option value="15" selected>15 phút (mặc định)</option><option value="30">30 phút</option>
               </select>
-              <label class="flex items-center gap-2 text-xs text-slate-300"><input id="privacy-wipe-on-close" type="checkbox" onchange="toggleWipeOnClose(this.checked)" class="accent-indigo-500"> Xóa database lịch sử khi đóng tab</label>
+              <label class="flex items-center gap-2 text-xs text-slate-300"><input id="privacy-wipe-on-close" type="checkbox" onchange="toggleWipeOnClose(this.checked)" class="accent-indigo-500" checked> Tự xóa lịch sử quét khi đóng tab hoặc đăng xuất (khuyên dùng)</label>
             </div>
             <div class="flex flex-wrap items-start gap-2">
               <button onclick="purgeStudioMemoryNow()" class="px-3 py-2 rounded-lg text-xs linear-btn-secondary text-slate-200">🧹 Xóa ảnh tạm RAM</button>
@@ -1984,18 +1984,18 @@
       }, 3400);
     }
 
-    function openCustomModal({ title, body, extraHtml = '', confirmText = 'Đồng ý', onConfirm }) {
+    function openCustomModal({ title, body, extraHtml = '', confirmText = 'Đồng ý', cancelText = 'Hủy', onConfirm, onCancel }) {
       const modal = document.getElementById('custom-modal');
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').textContent = body;
       document.getElementById('modal-extra').innerHTML = extraHtml;
       const btnConfirm = document.getElementById('modal-confirm');
       const btnCancel = document.getElementById('modal-cancel');
-      btnConfirm.textContent = confirmText;
+      btnConfirm.textContent = confirmText; btnCancel.textContent = cancelText;
       modal.classList.remove('hidden');
 
       const close = () => modal.classList.add('hidden');
-      btnCancel.onclick = close;
+      btnCancel.onclick = () => { close(); if (onCancel) onCancel(); };
       btnConfirm.onclick = () => {
         close();
         if (onConfirm) onConfirm();
@@ -2129,13 +2129,18 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
     const PURPOSES = [['kyc', '🪪', 'Che CCCD / giấy tờ (KYC)', 'kyc_id'], ['order', '📦', 'Khoe đơn hàng, bán hàng', 'fb_flex'], ['chat', '💬', 'Chụp màn hình chat', 'chat_screenshot'], ['bank', '🧾', 'Biên lai, chuyển khoản, thẻ', 'bank_receipt'], ['family', '👨‍👩‍👧', 'Ảnh gia đình, trẻ em', 'kids_family'], ['travel', '✈️', 'Du lịch, vé, check-in', 'travel_checkin'], ['ads', '📣', 'Bài quảng cáo, rao vặt', 'ad'], ['docs', '📄', 'Tài liệu, hợp đồng, hồ sơ', 'statement'], ['social', '📱', 'Đăng mạng xã hội', 'social'], ['work', '💼', 'Công việc, bảng lương', 'work']];
     const PLATFORMS = ['Facebook', 'Zalo', 'TikTok', 'Instagram', 'Shopee / sàn TMĐT', 'Telegram', 'Email / công việc'];
     const AGES = ['Dưới 18', '18–24', '25–34', '35–49', '50+'];
-    const LEVELS = { balanced: { n: 'Cân bằng', ic: '⚖️', d: 'Che thông tin nhạy cảm chính, ảnh vẫn dễ nhìn.', style: 'frost', intensity: 80, autoRec: false }, strict: { n: 'Nghiêm ngặt', ic: '🛡️', d: 'Che kỹ mọi thông tin định danh, ưu tiên kiểu không thể khôi phục.', style: 'black', intensity: 90, autoRec: true }, max: { n: 'Tối đa', ic: '🔒', d: 'Bôi đen tuyệt đối kèm watermark chống lạm dụng.', style: 'black', intensity: 100, autoRec: true, wm: true } };
+    const LEVELS = { balanced: { n: 'Cân bằng', ic: '⚖️', d: 'Bôi đen thông tin nhạy cảm, phần còn lại của ảnh vẫn dễ nhìn.', style: 'black', intensity: 100, autoRec: false }, strict: { n: 'Nghiêm ngặt', ic: '🛡️', d: 'Che kỹ mọi thông tin định danh, ưu tiên kiểu không thể khôi phục.', style: 'black', intensity: 90, autoRec: true }, max: { n: 'Tối đa', ic: '🔒', d: 'Bôi đen tuyệt đối kèm watermark chống lạm dụng.', style: 'black', intensity: 100, autoRec: true, wm: true } };
     const ACCENTS = { indigo: ['Tím chàm', '#6366F1', '#A5B4FC'], noel: ['Đỏ Noel', '#EF4444', '#FCA5A5'], emerald: ['Lục bảo', '#10B981', '#6EE7B7'], cyan: ['Xanh băng', '#06B6D4', '#67E8F9'], amber: ['Hổ phách', '#F59E0B', '#FCD34D'], pink: ['Hồng sen', '#EC4899', '#F9A8D4'] };
     const AVATARS = ['🦊', '🐼', '🐯', '🦉', '🐧', '🦄', '🐱', '🐶', '🐻‍❄️', '🦋', '🌸', '🚀', '🎧', '🛡️', '🎅', '☃️', '🦌', '⭐'];
     const AV_COLORS = ['#6366F1', '#EF4444', '#10B981', '#06B6D4', '#F59E0B', '#EC4899', '#8B5CF6', '#475569'];
     const DEF_WM = 'CHỈ DÙNG ĐỂ XÁC MINH TÀI KHOẢN • 2026';
-    function defaultProfile(u) { return { display: u, email: '', role: 'other', age: '', purposes: [], platforms: [], level: 'balanced', style: 'frost', intensity: 80, accent: 'indigo', watermark: DEF_WM, autoRec: false, avatar: { type: 'emoji', value: '🦊', color: '#6366F1' }, created: Date.now() }; }
-    function getProfile(u) { const d = (getUsersDB()[u] || {}).profile || {}; return Object.assign(defaultProfile(u), d); }
+    function defaultProfile(u) { return { display: u, email: '', role: 'other', age: '', purposes: [], platforms: [], level: 'balanced', style: 'black', intensity: 100, accent: 'indigo', watermark: DEF_WM, autoRec: false, avatar: { type: 'emoji', value: '🦊', color: '#6366F1' }, created: Date.now() }; }
+    function getProfile(u) {
+      const d = Object.assign(defaultProfile(u), (getUsersDB()[u] || {}).profile || {});
+      // Hồ sơ cũ còn giữ nguyên mặc định trước đây (Kính mờ 80%) thì chuyển sang Bôi đen; người đã tự chọn lại có mv = 2 thì tôn trọng
+      if (!d.mv && d.level === 'balanced' && d.style === 'frost' && d.intensity === 80) { d.style = 'black'; d.intensity = 100; }
+      return d;
+    }
     function avatarHTML(av, name, sz = 36) {
       av = av || {}; const col = /^#[0-9a-f]{3,8}$/i.test(av.color || '') ? av.color : '#6366F1', st = `width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .5)}px`;
       if (av.type === 'img' && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(av.value || '')) return `<img src="${av.value}" style="${st};object-fit:cover" class="rounded-full flex-none" alt="">`;
@@ -2186,7 +2191,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
       if (g('styles')) g('styles').innerHTML = Object.entries(MASK_STYLES).map(([k, v]) => `<button type="button" class="mask-style-btn ${S.style === k ? 'active' : ''}" onclick="pfSet('${p}','style','${k}')"><i style="background:${v[2]}">${k === 'emoji' ? v[1] : ''}</i>${v[0]}</button>`).join('');
       if (g('accents')) g('accents').innerHTML = Object.entries(ACCENTS).map(([k, v]) => `<button type="button" class="pf-sw ${S.accent === k ? 'on' : ''}" style="background:${v[1]}" title="${v[0]}" onclick="pfSet('${p}','accent','${k}')"></button>`).join('');
       if (g('avatar')) g('avatar').innerHTML = `<div class="flex flex-wrap items-center gap-3"><div id="${p}-avprev">${avatarHTML(S.avatar, name, 56)}</div><div class="flex-1 min-w-[200px] space-y-2"><div class="flex flex-wrap gap-1.5">${AVATARS.map(a => `<button type="button" class="pf-av ${S.avatar.type === 'emoji' && S.avatar.value === a ? 'on' : ''}" onclick="pfAvatar('${p}','emoji','${a}')">${a}</button>`).join('')}</div><div class="flex flex-wrap items-center gap-2">${AV_COLORS.map(c => `<button type="button" class="pf-sw ${S.avatar.color === c ? 'on' : ''}" style="background:${c};width:22px;height:22px" onclick="pfAvatar('${p}','color','${c}')"></button>`).join('')}<button type="button" class="pf-chip" onclick="pfAvatar('${p}','initials','')">Aa Chữ cái đầu</button><label class="pf-chip cursor-pointer">📷 Tải ảnh<input type="file" accept="image/*" class="hidden" onchange="pfAvatarFile('${p}',event)" /></label></div></div></div>`;
-      if (g('intval')) { g('intval').textContent = S.intensity; g('intensity').value = S.intensity; setRangeFill(g('intensity')); const lv = safetyLevel(S.style, S.intensity), n = g('intnote'); n.className = 'safety-note s' + lv + ' mt-1'; n.textContent = ['', '❗ Yếu: có thể bị khôi phục, nên tăng cường độ.', '⚠️ Trung bình: nên tăng cho dữ liệu quan trọng.', '🛡️ Rất an toàn: không thể khôi phục nội dung gốc.'][lv]; }
+      if (g('intval')) { g('intval').textContent = S.intensity; g('intensity').value = S.intensity; setRangeFill(g('intensity')); const lv = safetyLevel(S.style, S.intensity), n = g('intnote'); n.className = 'safety-note s' + lv + ' mt-1'; n.textContent = ['', '❗ Yếu: có thể bị khôi phục, nên tăng cường độ.', '⚠️ Trung bình: có thể bị đoán lại một phần. Nên dùng Bôi đen.', '🛡️ Rất an toàn: không thể khôi phục nội dung gốc.'][lv]; }
       if (g('autorec')) g('autorec').checked = S.autoRec; pfPreview(p);
     }
     function pfPick(p, k, v) {
@@ -2204,7 +2209,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
     }
     function pfRead(p) {
       const S = PF[p], v = id => (gE(`${p}-${id}`) || {}).value || '';
-      return { display: v('display').trim(), email: v('email').trim(), role: S.role, age: v('age'), purposes: [...S.purposes], platforms: [...S.platforms], level: S.level, style: S.style, intensity: S.intensity, accent: S.accent, watermark: v('wm').trim() || DEF_WM, autoRec: S.autoRec, avatar: { ...S.avatar } };
+      return { mv: 2, display: v('display').trim(), email: v('email').trim(), role: S.role, age: v('age'), purposes: [...S.purposes], platforms: [...S.platforms], level: S.level, style: S.style, intensity: S.intensity, accent: S.accent, watermark: v('wm').trim() || DEF_WM, autoRec: S.autoRec, avatar: { ...S.avatar } };
     }
     function pfPreview(p) {
       if (p !== 'reg') return; const box = gE('reg-preview'), S = PF.reg; if (!box || !S) return; const name = (gE('reg-display') || {}).value.trim() || 'Tên của bạn', role = ROLES.find(r => r[0] === S.role), lv = LEVELS[S.level], ac = ACCENTS[S.accent][1], u = (gE('reg-user') || {}).value || 'ten_dang_nhap';
@@ -2481,7 +2486,7 @@ async function handleRecover(e) {
       if (!studioState.img) {
         generateSampleTestImage(true);
       }
-      ensureGmail();
+      ensureGmail(); setTimeout(histAskOld, 1200);
     }
 
 function profileCompleteness(p) { const c = [p.display && p.display !== currentUser, !!p.email, p.role !== 'other', !!p.age, p.purposes.length > 0, p.platforms.length > 0, p.avatar && p.avatar.type !== 'emoji' || (p.avatar && p.avatar.value !== '🦊')]; return Math.round(c.filter(Boolean).length / c.length * 100); }
@@ -2533,6 +2538,8 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
       if (typeof _relayAbort !== 'undefined' && _relayAbort) { try { _relayAbort.abort(); } catch { } }
       if (typeof clearAiRelayMap === 'function') clearAiRelayMap(true);
       if (typeof batchReset === 'function') batchReset(true);
+      // Người dùng tiếp theo trên cùng máy không được thấy ảnh, văn bản, lịch sử của người trước
+      closeHistoryDetail(); purgeStudioMemoryNow(true); if (_hm.mem) histStore.ramClear(); _hist.rows = []; renderHistoryRows();
       navigateTo('landing');
       showToast('Đã đăng xuất an toàn.', 'info');
     }
@@ -2555,7 +2562,7 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
     function triggerEmergencyWipe() {
       openCustomModal({
         title: '🧨 XÓA KHẨN CẤP TOÀN BỘ DỮ LIỆU PHIÊN',
-        body: 'Hành động này sẽ xóa ngay lập tức ảnh đang xử lý trong RAM, văn bản đang quét, lịch sử IndexedDB và khóa phiên làm việc. Tiếp tục?',
+        body: 'Hành động này sẽ xóa ngay lập tức ảnh đang xử lý trong RAM, văn bản đang quét, toàn bộ lịch sử quét và khóa phiên làm việc. Tiếp tục?',
         confirmText: 'Xóa ngay lập tức',
         onConfirm: async () => {
           studioState.regions = [];
@@ -2623,19 +2630,19 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
       face: _C('Khuôn mặt', '👤', 3, 'KHUÔN MẶT', 'Dữ liệu sinh trắc học không thể “đổi” như mật khẩu. Có thể bị dùng để làm deepfake, vượt eKYC ngân hàng/ví điện tử và truy vết danh tính.', 'emoji', 100),
       qr: _C('Mã QR / Barcode', '🔳', 2, 'MÃ QR', 'QR có thể chứa tài khoản ngân hàng, link thanh toán, mã đăng nhập (Zalo/Telegram Web) hoặc vé. Người lạ chỉ cần quét lại là dùng được.', 'black', 100),
       cccd: _C('Số CCCD / CMND', '🪪', 3, 'CCCD', 'Khóa định danh duy nhất của công dân: bị dùng để mở tài khoản/vay tiêu dùng giả mạo, vượt eKYC, đăng ký SIM rác.', 'black', 100),
-      phone: _C('Số điện thoại', '📞', 2, 'SĐT', 'Dùng để spam, gọi lừa đảo giả danh, SIM swap (chiếm SIM lấy OTP), tra ngược ra Zalo/Facebook và quấy rối.', 'frost', 90),
+      phone: _C('Số điện thoại', '📞', 2, 'SĐT', 'Dùng để spam, gọi lừa đảo giả danh, SIM swap (chiếm SIM lấy OTP), tra ngược ra Zalo/Facebook và quấy rối.', 'black', 100),
       bank: _C('Số thẻ / Tài khoản ngân hàng', '💳', 3, 'SỐ THẺ/STK', 'Số thẻ kèm hạn dùng/CVV đủ để thanh toán online. Số tài khoản bị dùng để lừa đảo, tra tên chủ tài khoản hoặc làm tài khoản trung gian rửa tiền.', 'dots', 100),
       cardsec: _C('CVV / Hạn thẻ', '🔐', 3, 'CVV', 'Phần còn thiếu để thanh toán thẻ online ở nhiều cổng. Lộ là có thể bị trừ tiền ngay.', 'black', 100),
-      address: _C('Địa chỉ nhà / nhận hàng', '🏠', 2, 'ĐỊA CHỈ', 'Cho phép tìm đến tận nhà, theo dõi lịch sinh hoạt, quấy rối, đột nhập hoặc lừa đảo giao hàng COD đúng địa chỉ thật.', 'frost', 90),
-      name: _C('Họ tên / Người nhận', '🙍', 1, 'HỌ TÊN', 'Họ tên ghép với SĐT/địa chỉ giúp kẻ xấu giả danh chính xác (giả shipper, CSKH, cơ quan) và tra hồ sơ mạng xã hội của bạn.', 'pixelate', 80),
-      email: _C('Email', '✉️', 1, 'EMAIL', 'Email là tên đăng nhập của hầu hết tài khoản: dễ bị phishing, dò mật khẩu bằng dữ liệu rò rỉ và spam.', 'frost', 85),
+      address: _C('Địa chỉ nhà / nhận hàng', '🏠', 2, 'ĐỊA CHỈ', 'Cho phép tìm đến tận nhà, theo dõi lịch sinh hoạt, quấy rối, đột nhập hoặc lừa đảo giao hàng COD đúng địa chỉ thật.', 'black', 100),
+      name: _C('Họ tên / Người nhận', '🙍', 1, 'HỌ TÊN', 'Họ tên ghép với SĐT/địa chỉ giúp kẻ xấu giả danh chính xác (giả shipper, CSKH, cơ quan) và tra hồ sơ mạng xã hội của bạn.', 'black', 100),
+      email: _C('Email', '✉️', 1, 'EMAIL', 'Email là tên đăng nhập của hầu hết tài khoản: dễ bị phishing, dò mật khẩu bằng dữ liệu rò rỉ và spam.', 'black', 100),
       order: _C('Mã đơn / Vận đơn', '📦', 1, 'MÃ ĐƠN', 'Tra mã vận đơn có thể lộ tên, SĐT, địa chỉ; hoặc bị lợi dụng để đổi địa chỉ/hủy đơn, giả mạo hãng vận chuyển.', 'label', 85),
       otp: _C('Mã OTP / PIN', '🔑', 3, 'OTP', 'Mã dùng một lần có thể bị dùng ngay để chiếm tài khoản hoặc xác nhận giao dịch trong vài phút.', 'black', 100),
       dob: _C('Ngày sinh', '🎂', 1, 'NGÀY SINH', 'Thường là câu hỏi bảo mật, gợi ý mật khẩu và thông tin xác minh KYC; ghép với họ tên để giả mạo danh tính.', 'label', 80),
-      plate: _C('Biển số xe', '🚗', 1, 'BIỂN SỐ', 'Tra ra chủ xe, địa chỉ, lịch sử phạt nguội; có thể dùng để theo dõi hoặc làm giả giấy tờ xe.', 'frost', 85),
+      plate: _C('Biển số xe', '🚗', 1, 'BIỂN SỐ', 'Tra ra chủ xe, địa chỉ, lịch sử phạt nguội; có thể dùng để theo dõi hoặc làm giả giấy tờ xe.', 'black', 100),
       vault: _C('Dữ liệu trong PII Vault', '🗄️', 2, 'VAULT', 'Thông tin bạn đã tự đánh dấu là nhạy cảm trong Vault, coi như dữ liệu định danh cá nhân.', 'black', 95),
-      other: _C('Văn bản nhạy cảm khác', '📝', 1, 'ĐÃ CHE', 'Văn bản có dấu hiệu chứa thông tin cá nhân (nhãn SĐT, CCCD, địa chỉ…). Nên kiểm tra lại thủ công.', 'frost', 85),
-      salary: _C('Thu nhập / Số dư', '💰', 2, 'THU NHẬP', 'Lộ khả năng tài chính khiến bạn thành mục tiêu lừa đảo, đòi nợ hoặc tống tiền; giúp kẻ xấu đoán hạn mức vay và chuyển tiền của bạn.', 'frost', 90),
+      other: _C('Văn bản nhạy cảm khác', '📝', 1, 'ĐÃ CHE', 'Văn bản có dấu hiệu chứa thông tin cá nhân (nhãn SĐT, CCCD, địa chỉ…). Nên kiểm tra lại thủ công.', 'black', 100),
+      salary: _C('Thu nhập / Số dư', '💰', 2, 'THU NHẬP', 'Lộ khả năng tài chính khiến bạn thành mục tiêu lừa đảo, đòi nợ hoặc tống tiền; giúp kẻ xấu đoán hạn mức vay và chuyển tiền của bạn.', 'black', 100),
       mst: _C('Mã số thuế', '🧾', 2, 'MST', 'Liên kết với thu nhập, doanh nghiệp và CCCD; dùng để tra cứu, giả mạo hồ sơ thuế hoặc lừa đảo hoàn thuế.', 'black', 95),
       passport: _C('Số hộ chiếu', '🛂', 3, 'HỘ CHIẾU', 'Dùng để đặt vé, xin visa, làm giả giấy tờ và xác minh danh tính quốc tế.', 'black', 100),
       bhxh: _C('Mã BHXH / BHYT', '🏥', 2, 'BHXH', 'Gắn với hồ sơ y tế và lao động; bị lợi dụng để mạo danh nhận trợ cấp hoặc lừa đảo.', 'black', 95),
@@ -2644,9 +2651,9 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
       gps: _C('Toạ độ GPS', '📍', 2, 'GPS', 'Lộ chính xác nơi ở, nơi làm việc và thói quen di chuyển.', 'black', 95),
       apikey: _C('Khoá API / Token', '🗝️', 3, 'API KEY', 'Ai có khoá đều dùng được dịch vụ thay bạn: tốn tiền, đọc/ghi dữ liệu. Phải thu hồi ngay nếu đã lộ.', 'black', 100),
       iban: _C('Mã SWIFT / IBAN', '🏦', 2, 'IBAN', 'Thông tin ngân hàng thụ hưởng, dùng cho chuyển tiền gian lận.', 'black', 90),
-      social: _C('Link mạng xã hội', '🔗', 1, 'MXH', 'Dẫn thẳng tới hồ sơ cá nhân, ảnh, bạn bè: dễ bị săn thông tin và quấy rối.', 'frost', 85),
+      social: _C('Link mạng xã hội', '🔗', 1, 'MXH', 'Dẫn thẳng tới hồ sơ cá nhân, ảnh, bạn bè: dễ bị săn thông tin và quấy rối.', 'black', 100),
       vin: _C('Số khung xe (VIN)', '🔧', 1, 'VIN', 'Tra ra lịch sử/chủ xe và có thể dùng làm giấy tờ xe giả.', 'label', 85),
-      manual: _C('Vùng tự chọn', '✋', 1, 'ĐÃ CHE', 'Do bạn tự khoanh. Hãy gán đúng loại thông tin (trong danh sách vùng) để xem rủi ro và áp dụng kiểu che phù hợp.', 'pixelate', 80)
+      manual: _C('Vùng tự chọn', '✋', 1, 'ĐÃ CHE', 'Do bạn tự khoanh. Hãy gán đúng loại thông tin (trong danh sách vùng) để xem rủi ro và áp dụng kiểu che phù hợp.', 'black', 100)
     };
     const MASK_STYLES = {
       pixelate: ['Pixelate', '🟦', 'repeating-conic-gradient(#6366F1 0 25%,#A5B4FC 0 50%) 0 0/9px 9px'],
@@ -2661,7 +2668,8 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
       emoji: ['Sticker', '😎', '#1E1B4B']
     };
     const SOLID = new Set(['black', 'stripe', 'label', 'dots', 'emoji']);
-    function safetyLevel(s, i) { const t = i / 100; return SOLID.has(s) ? (t >= .75 ? 3 : t >= .4 ? 2 : 1) : s === 'scramble' ? (t >= .6 ? 3 : t >= .35 ? 2 : 1) : (t >= .7 ? 3 : t >= .4 ? 2 : 1); }
+    // 3 = xóa hẳn nội dung gốc; khảm/mờ/kính/nhiễu/xáo trộn vẫn giữ lại dấu vết nên cao nhất chỉ được mức 2
+    function safetyLevel(s, i) { return SOLID.has(s) ? 3 : i >= 70 ? 2 : 1; }
     function maskPreview(s) { s = String(s || '').trim(); return s.length <= 4 ? '••••' : s.slice(0, 2) + '•'.repeat(Math.min(8, s.length - 4)) + s.slice(-2); }
     function hashSeed(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
     function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -2686,8 +2694,8 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
       const pad = +r.pad || 0; let x = Math.round(r.x - pad), y = Math.round(r.y - pad), w = Math.round(r.w + pad * 2), h = Math.round(r.h + pad * 2);
       const x2 = Math.min(src.width, x + w), y2 = Math.min(src.height, y + h); x = Math.max(0, x); y = Math.max(0, y); w = x2 - x; h = y2 - y;
       if (w <= 2 || h <= 2) return;
-      const style = r.style || 'pixelate', t = Math.min(1, Math.max(.05, (+r.intensity || 75) / 100)), md = Math.min(w, h);
-      const cat = PII_CATALOG[r.cat] || PII_CATALOG.other, al = Math.min(1, .55 + t * .6), rnd = rng(hashSeed(String(r.id || 'x')));
+      const style = r.style || 'black', t = Math.min(1, Math.max(.05, (+r.intensity || 75) / 100)), md = Math.min(w, h);
+      const cat = PII_CATALOG[r.cat] || PII_CATALOG.other, al = 1 /* kiểu đặc luôn che kín */, rnd = rng(hashSeed(String(r.id || 'x')));
       c.save(); c.beginPath();
       if (r.shape === 'ellipse') c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); else if (r.shape === 'round' && c.roundRect) c.roundRect(x, y, w, h, md * .22); else c.rect(x, y, w, h);
       c.clip();
@@ -3008,11 +3016,11 @@ const studioState = {
       img: null, sourceCanvas: document.createElement('canvas'), ver: 0,
       regions: [], // { id, cat, source, label, sample, x, y, w, h, custom:{style,intensity,emoji,shape,pad} }
       selectedId: null,
-      defaults: { style: 'pixelate', intensity: 75, emoji: '😎', shape: 'rect', pad: 0 },
+      defaults: { style: 'black', intensity: 100, emoji: '😎', shape: 'rect', pad: 0 },
       typeRules: {}, scope: 'all', showLabels: true,
       zoom: 1, comparePct: 100, manualDraw: true, cropMode: false, cropRect: null,
       watermark: { enabled: false, text: 'CHỈ DÙNG ĐỂ XÁC MINH TÀI KHOẢN • 2026', font: 'Inter', size: 32, color: '#ffffff', opacity: 24 },
-      overlays: [], selectedOverlayId: null,
+      overlays: [], selectedOverlayId: null, scanned: new Set(), scanFail: new Set(),
       history: [], redoStack: [], dragAction: null
     };
     const snap = () => JSON.stringify({ r: studioState.regions, d: studioState.defaults, t: studioState.typeRules });
@@ -3031,6 +3039,7 @@ const studioState = {
       studioState.meta = studioState.nextMeta || { origin: 'upload', name: 'Ảnh tải lên' }; studioState.nextMeta = null;
       studioState.typeRules = {};
       studioState.regions = [];
+      studioState.scanned = new Set(); studioState.scanFail = new Set();
       studioState.overlays = [];
       studioState.selectedOverlayId = null;
       studioState.selectedId = null;
@@ -3101,7 +3110,7 @@ const studioState = {
         ['Căn cước công dân', () => ({ title: 'CĂN CƯỚC CÔNG DÂN', theme: '#B91C1C', face: 1, rows: [['Họ và tên', R.name(), 'name'], ['Số', R.cccd(), 'cccd'], ['Ngày sinh', R.dob(), 'dob'], ['Nơi thường trú', R.addr(), 'address']] })],
         ['Hộ chiếu', () => ({ title: 'HỘ CHIẾU / PASSPORT', theme: '#1E3A8A', face: 1, rows: [['Họ tên', R.name(), 'name'], ['Số hộ chiếu', 'B' + R.d(7), 'cccd'], ['Ngày sinh', R.dob(), 'dob']] })],
         ['Thẻ sinh viên', () => ({ title: 'THẺ SINH VIÊN', theme: '#047857', face: 1, qr: null, rows: [['Họ tên', R.name(), 'name'], ['Mã sinh viên', R.d(8), 'other'], ['Điện thoại', R.phone(), 'phone'], ['Email', R.email(), 'email']] })]] },
-      fb_flex: { name: 'Khoe đơn hàng', icon: '📦', cfg: { style: 'frost', intensity: 90, wm: false }, note: 'Kính mờ 90%, giữ lại tên sản phẩm, che QR/SĐT/địa chỉ', v: [
+      fb_flex: { name: 'Khoe đơn hàng', icon: '📦', cfg: { style: 'black', intensity: 100, wm: false }, note: 'Bôi đen QR/SĐT/địa chỉ, giữ lại tên sản phẩm', v: [
         ['Phiếu giao hàng', () => ({ title: 'PHIẾU GIAO HÀNG', theme: '#EA580C', qr: 'https://track.example.vn/' + R.d(8), rows: [['Người nhận', R.name(), 'name'], ['Điện thoại', R.phone(), 'phone'], ['Địa chỉ', R.addr(), 'address'], ['Mã vận đơn', R.order(), 'order']] })],
         ['Đơn hàng online', () => ({ title: 'CHI TIẾT ĐƠN HÀNG', theme: '#F97316', rows: [['Người nhận', R.name(), 'name'], ['Điện thoại', R.phone(), 'phone'], ['Email', R.email(), 'email'], ['Mã đơn', R.order(), 'order']], foot: 'Sản phẩm: Tai nghe không dây x1' })],
         ['Vé sự kiện', () => ({ title: 'VÉ SỰ KIỆN', theme: '#7C3AED', qr: 'https://ticket.example.vn/' + R.d(8), rows: [['Tên người mua', R.name(), 'name'], ['Email nhận vé', R.email(), 'email'], ['Mã vé', R.order(), 'order']] })]] },
@@ -3109,7 +3118,7 @@ const studioState = {
         ['Thẻ lên máy bay', () => ({ title: 'BOARDING PASS', theme: '#0369A1', qr: 'PNR' + R.d(6), rows: [['Hành khách', R.name().toUpperCase(), 'name'], ['Mã đặt chỗ (PNR)', 'PNR: ' + R.pick(['QX7', 'LM4', 'ZK9']) + R.d(3), 'order'], ['Hộ chiếu', 'B' + R.d(7), 'cccd']], foot: 'HAN → SGN • Gate 12 • Seat 14A' })],
         ['Đặt phòng khách sạn', () => ({ title: 'XÁC NHẬN ĐẶT PHÒNG', theme: '#0F766E', rows: [['Khách', R.name(), 'name'], ['Điện thoại', R.phone(), 'phone'], ['Email', R.email(), 'email'], ['Mã đặt phòng', R.order(), 'order']] })],
         ['Ảnh check-in', () => ({ title: 'ẢNH CHECK-IN CHUYẾN ĐI', theme: '#0EA5E9', faces: [[300, 235, 130], [460, 245, 150], [620, 235, 120]], rows: [['Tên', R.name(), 'name'], ['Điện thoại liên hệ', R.phone(), 'phone']] })]] },
-      chat_screenshot: { name: 'Chụp màn hình chat', icon: '💬', cfg: { style: 'blur', intensity: 90, wm: false }, note: 'Mờ mịn 90%, chỉ che phần giá trị nhạy cảm', v: [
+      chat_screenshot: { name: 'Chụp màn hình chat', icon: '💬', cfg: { style: 'black', intensity: 100, wm: false }, note: 'Bôi đen, chỉ che phần giá trị nhạy cảm', v: [
         ['Chat Zalo', () => ({ title: 'Zalo • Nhóm bạn thân', theme: '#0068FF', chat: 1, rows: [['Số mình là ', R.phone(), 'phone'], ['STK: ', R.stk(), 'bank'], ['Nhà mình ở ', R.addr(), 'address'], ['Mã OTP: ', R.otp(), 'otp']] })],
         ['Chat chăm sóc khách hàng', () => ({ title: 'Hỗ trợ khách hàng', theme: '#475569', chat: 1, rows: [['Mã đơn: ', R.order(), 'order'], ['Email: ', R.email(), 'email'], ['SĐT: ', R.phone(), 'phone'], ['Tên: ', R.name(), 'name']] })],
         ['Chat ngân hàng', () => ({ title: 'Ngân hàng số • Hỗ trợ', theme: '#15803D', chat: 1, rows: [['Số thẻ: ', R.card(), 'bank'], ['CCCD: ', R.cccd(), 'cccd'], ['OTP: ', R.otp(), 'otp'], ['CVV: ', R.d(3), 'cardsec']] })]] },
@@ -3276,7 +3285,11 @@ const studioState = {
         0, 0, cropped.width, cropped.height
       );
       studioState.nextMeta = { ...(studioState.meta || {}), name: ((studioState.meta || {}).name || 'Ảnh') + ' (đã cắt)' };
+      const S = studioState, cx = Math.round(r.x), cy = Math.round(r.y), keep = { typeRules: S.typeRules, scanned: S.scanned, scanFail: S.scanFail };
+      const move = o => ({ ...o, x: o.x - cx, y: o.y - cy }), inside = o => o.x + o.w > 0 && o.y + o.h > 0 && o.x < cropped.width && o.y < cropped.height;
+      const regs = S.regions.map(move).filter(inside), ovs = S.overlays.map(move).filter(inside);
       loadCanvasIntoStudio(cropped);
+      Object.assign(S, keep, { regions: regs, overlays: ovs, selectedId: regs[0]?.id || null }); renderRegionsList();
       cancelCropMode();
       showToast('Đã cắt ảnh thành công!', 'success');
     }
@@ -3303,7 +3316,7 @@ function resolveMask(r) { const d = studioState.defaults, t = studioState.typeRu
       burstHistory(); new Set(S.regions.map(r => r.cat)).forEach(k => setTypeRuleRaw(k, { style: PII_CATALOG[k].rs, intensity: PII_CATALOG[k].ri }));
       renderRegionsList(); if (!quiet) showToast('Đã chọn kiểu che theo mức rủi ro của từng loại thông tin.', 'success');
     }
-    function resetMaskSettings() { pushStudioHistory(); const S = studioState; S.defaults = { style: 'pixelate', intensity: 75, emoji: '😎', shape: 'rect', pad: 0 }; S.typeRules = {}; S.regions.forEach(r => r.custom = {}); renderRegionsList(); }
+    function resetMaskSettings() { pushStudioHistory(); const S = studioState; S.defaults = { style: 'black', intensity: 100, emoji: '😎', shape: 'rect', pad: 0 }; S.typeRules = {}; S.regions.forEach(r => r.custom = {}); renderRegionsList(); }
     function strengthenWeak() {
       burstHistory(); studioState.regions.forEach(r => { const c = PII_CATALOG[r.cat], m = resolveMask(r); if (c.sev >= 2 && safetyLevel(m.style, m.intensity) < 3) r.custom = Object.assign(r.custom || {}, { style: SOLID.has(m.style) ? m.style : c.rs, intensity: Math.max(90, c.ri) }); });
       renderRegionsList(); showToast('Đã gia cố các vùng che yếu.', 'success');
@@ -3328,7 +3341,7 @@ function resolveMask(r) { const d = studioState.defaults, t = studioState.typeRu
       g('studio-shape').value = m.shape; g('studio-emoji-picker').value = m.emoji; g('emoji-row').classList.toggle('hidden', m.style !== 'emoji');
       document.querySelectorAll('#tab-studio .pro-range').forEach(setRangeFill);
       const lv = safetyLevel(m.style, m.intensity), sn = g('safety-note'); sn.className = 'safety-note s' + lv;
-      sn.textContent = ['', '❗ Yếu: nội dung có thể bị khôi phục/đọc lại — hãy tăng cường độ hoặc dùng kiểu đặc.', '⚠️ Trung bình: nên tăng cường độ với dữ liệu quan trọng.', '🛡️ Rất an toàn: không thể khôi phục nội dung gốc.'][lv];
+      sn.textContent = ['', '❗ Yếu: nội dung có thể bị khôi phục/đọc lại — hãy tăng cường độ hoặc dùng kiểu đặc.', '⚠️ Trung bình: chữ và số có thể bị đoán lại một phần. Với CCCD, số thẻ, SĐT hãy dùng Bôi đen.', '🛡️ Rất an toàn: không thể khôi phục nội dung gốc.'][lv];
       const c = sel && PII_CATALOG[sel.cat];
       g('mask-scope-note').textContent = S.scope === 'all' ? `Áp dụng: toàn bộ ${S.regions.length} vùng` : !sel ? 'Chưa chọn vùng' : S.scope === 'type' ? `Cùng loại: ${c.name} (${S.regions.filter(r => r.cat === sel.cat).length})` : `Vùng: ${c.name}`;
     }
@@ -3691,23 +3704,28 @@ function resolveMask(r) { const d = studioState.defaults, t = studioState.typeRu
       }
     }
 
+const SCAN_KINDS = { qr: 'mã QR', face: 'khuôn mặt', ocr: 'chữ' };
+    // Quét lỗi thì phải nói rõ là CHƯA quét, không được để người dùng tưởng ảnh đã sạch
+    function scanMark(kind, ok) { const S = studioState; S.scanned[ok ? 'add' : 'delete'](kind); S.scanFail[ok ? 'delete' : 'add'](kind); }
 async function runAutoScan(mode) {
       if (!studioState.sourceCanvas.width) { showToast('Vui lòng tải ảnh lên hoặc bấm Tạo ảnh mẫu trước.', 'warn'); return; }
       pushStudioHistory(); let n = 0;
       const add = (arr, fn, sr) => arr.forEach(h => { if (addDetectedRegion(fn(h), h.src || sr || 'auto', h.x, h.y, h.w, h.h, h.sample)) n++; });
       try {
         const cv = studioState.sourceCanvas;
-        if (mode === 'qr' || mode === 'all') { setScanProgress(true, 'Đang quét mã QR & Barcode đa tỉ lệ...', 20); add(await detectQRCodesMultiScale(cv), () => 'qr', 'qr'); }
-        if (mode === 'face' || mode === 'all') { setScanProgress(true, 'Đang nhận diện khuôn mặt (FaceDetector / MediaPipe)...', 50); add(await detectFacesHybrid(cv), () => 'face', 'face'); }
-        if (mode === 'ocr' || mode === 'all') { setScanProgress(true, 'Đang quét chữ tiếng Việt OCR (Tesseract v5)...', 78); add(await detectSensitiveTextOCR(cv), h => h.cat); }
-        if (mode === 'gemini') { setScanProgress(true, 'Đang gửi ảnh phân tích qua Gemini Vision AI...', 65); add(await detectWithGeminiVision(cv), h => h.cat || classifyText(h.label || '') || 'other', 'ai'); }
+        if (mode === 'qr' || mode === 'all') { setScanProgress(true, 'Đang quét mã QR & Barcode đa tỉ lệ...', 20); scanMark('qr', 'BarcodeDetector' in window || !!window.jsQR); add(await detectQRCodesMultiScale(cv), () => 'qr', 'qr'); }
+        if (mode === 'face' || mode === 'all') { setScanProgress(true, 'Đang nhận diện khuôn mặt (FaceDetector / MediaPipe)...', 50); const fc = await detectFacesHybrid(cv); scanMark('face', !fc.failed); add(fc, () => 'face', 'face'); }
+        if (mode === 'ocr' || mode === 'all') { setScanProgress(true, 'Đang quét chữ tiếng Việt OCR (Tesseract v5)...', 78); const tx = await detectSensitiveTextOCR(cv); scanMark('ocr', !tx.failed); add(tx, h => h.cat); }
+        if (mode === 'gemini') { add(await detectWithGeminiVision(cv), h => h.cat || classifyText(h.label || '') || 'other', 'ai'); }
         setScanProgress(true, 'Hoàn tất quét!', 100); setTimeout(() => setScanProgress(false), 700);
         renderRegionsList(); incrementUserStats(1, n); completeQuest('image');
         if (currentUser && getProfile(currentUser).autoRec && studioState.regions.length) smartRecommend(true);
         await addHistoryRecord('Studio Ảnh', `Quét chế độ [${mode.toUpperCase()}]`, n, await studioDetailWithFile('scan', { mode, found: n }));
         const crit = studioState.regions.filter(r => PII_CATALOG[r.cat].sev === 3).length;
-        showToast(n > 0 ? `Đã phát hiện ${n} vùng nhạy cảm mới (tổng ${crit} vùng mức rất cao). Xem loại & rủi ro ở danh sách bên phải.` : 'Không phát hiện thêm vùng nhạy cảm mới.', n > 0 ? 'success' : 'info');
-      } catch (err) { setScanProgress(false); showToast('Lỗi trong quá trình quét: ' + err.message, 'error'); }
+        const bad = [...studioState.scanFail].filter(k => mode === 'all' || mode === k).map(k => SCAN_KINDS[k]);
+        if (bad.length) showToast(`CHƯA quét được ${bad.join(', ')} (kiểm tra mạng rồi quét lại). Ảnh có thể còn thông tin chưa che.`, 'error');
+        if (!bad.length || n > 0) showToast(n > 0 ? `Đã phát hiện ${n} vùng nhạy cảm mới (tổng ${crit} vùng mức rất cao). Xem loại & rủi ro ở danh sách bên phải.` : 'Không tìm thấy thêm gì. Máy có thể bỏ sót, hãy tự xem lại ảnh.', n > 0 ? 'success' : 'info');
+      } catch (err) { setScanProgress(false); if (err && err.declined) { showToast('Đã hủy. Ảnh chưa được gửi đi đâu cả.', 'info'); return; } showToast('Lỗi trong quá trình quét: ' + err.message, 'error'); }
     }
 
     function addDetectedRegion(cat, src, x, y, w, h, sample) {
@@ -3743,16 +3761,14 @@ async function runAutoScan(mode) {
           const ctx = off.getContext('2d');
           ctx.drawImage(canvas, 0, 0, w, h);
           const imgData = ctx.getImageData(0, 0, w, h);
-          const code = jsQR(imgData.data, w, h);
-          if (code && code.location) {
-            const xs = [code.location.topLeftCorner.x, code.location.topRightCorner.x, code.location.bottomLeftCorner.x, code.location.bottomRightCorner.x];
-            const ys = [code.location.topLeftCorner.y, code.location.topRightCorner.y, code.location.bottomLeftCorner.y, code.location.bottomRightCorner.y];
-            const minX = Math.min(...xs) / scale;
-            const minY = Math.min(...ys) / scale;
-            const maxX = Math.max(...xs) / scale;
-            const maxY = Math.max(...ys) / scale;
-            results.push({ label: 'Mã QR nhạy cảm', x: minX, y: minY, w: maxX - minX, h: maxY - minY });
-            break;
+          for (let k = 0; k < 8; k++) { // tìm được một mã thì tô trắng rồi quét tiếp, để không sót mã thứ hai
+            const code = jsQR(imgData.data, w, h);
+            if (!code || !code.location) break;
+            const L = code.location, ps = [L.topLeftCorner, L.topRightCorner, L.bottomLeftCorner, L.bottomRightCorner], xs = ps.map(q => q.x), ys = ps.map(q => q.y);
+            const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
+            results.push({ label: 'Mã QR nhạy cảm', x: x0 / scale, y: y0 / scale, w: (x1 - x0) / scale, h: (y1 - y0) / scale });
+            const m = Math.round(Math.max(x1 - x0, y1 - y0) * .1) + 2;
+            for (let yy = Math.max(0, Math.floor(y0) - m); yy < Math.min(h, Math.ceil(y1) + m); yy++) imgData.data.fill(255, (yy * w + Math.max(0, Math.floor(x0) - m)) * 4, (yy * w + Math.min(w, Math.ceil(x1) + m)) * 4);
           }
         }
       }
@@ -3761,7 +3777,7 @@ async function runAutoScan(mode) {
 
 const TESS_OPTS = { workerBlobURL: true, workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1' }; // khoá phiên bản
 async function detectSensitiveTextOCR(canvas) {
-      const out = []; if (!window.Tesseract) return out;
+      const out = []; if (!window.Tesseract) { out.failed = true; return out; }
       try {
         const worker = await Tesseract.createWorker('vie+eng', 1, { ...TESS_OPTS, logger: m => { if (m.status === 'recognizing text') setScanProgress(true, 'Đang đọc văn bản OCR tiếng Việt...', Math.round(70 + m.progress * 25)); } });
         const { data } = await worker.recognize(canvas); await worker.terminate();
@@ -3778,8 +3794,36 @@ async function detectSensitiveTextOCR(canvas) {
           }
           out.push({ cat, src: 'ocr', sample: maskPreview(s), x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 });
         });
-      } catch (e) { console.warn('OCR fallback:', e); }
+      } catch (e) { console.warn('OCR fallback:', e); out.failed = true; }
       return out;
+    }
+
+    // Trả về canvas được phép gửi (đã bôi đen các vùng đang khoanh, hoặc ảnh gốc nếu người dùng tự bỏ dấu chọn), null nếu từ chối
+    function askSendImageToAi(canvas) {
+      const regs = studioState.regions.slice(), covers = studioState.overlays.filter(o => o.kind === 'cover' && o.img && o.img.complete);
+      const masked = () => {
+        const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; const x = c.getContext('2d'); x.drawImage(canvas, 0, 0);
+        regs.forEach(r => { const m = resolveMask(r); applyMaskToContext(x, canvas, { ...r, ...m, style: 'black', shape: 'rect', pad: Math.max(0, +m.pad || 0) }); });
+        covers.forEach(o => x.drawImage(o.img, o.x, o.y, o.w, o.h)); return c;
+      };
+      const has = regs.length + covers.length > 0;
+      return new Promise(resolve => {
+        openCustomModal({
+          title: 'Gửi ảnh này sang Google?',
+          body: 'Gemini chạy trên máy chủ của Google, không chạy trên máy bạn. Nếu đồng ý, ảnh dưới đây sẽ rời khỏi thiết bị và được Google xử lý theo điều khoản của họ. Không nên gửi ảnh CCCD, hộ chiếu, thẻ ngân hàng hoặc ảnh của người khác.',
+          extraHtml: `<img id="ai-send-prev" alt="Ảnh sẽ được gửi" class="rounded-lg border hairline" style="max-width:100%;max-height:34vh;margin:0 auto;display:block">
+            ${has ? `<label class="mt-3 flex items-start gap-2 text-xs text-slate-300 cursor-pointer"><input id="ai-send-mask" type="checkbox" checked class="accent-indigo-500 mt-0.5"><span><b class="text-white">Bôi đen ${regs.length + covers.length} vùng đã che trước khi gửi</b> (nên giữ)</span></label>` : ''}
+            <p id="ai-send-note" class="mt-2 text-xs"></p>`,
+          confirmText: 'Đồng ý gửi', cancelText: 'Không gửi',
+          onConfirm: () => resolve(cur), onCancel: () => resolve(null)
+        });
+        let cur = canvas; const box = gE('ai-send-mask'), note = gE('ai-send-note');
+        const draw = () => {
+          const on = !!(box && box.checked); cur = on ? masked() : canvas; gE('ai-send-prev').src = cur.toDataURL('image/jpeg', .8);
+          note.textContent = on ? 'Chỉ bản đã bôi đen như trên được gửi. Phần chưa che vẫn nhìn thấy được.' : '⚠️ Ảnh gốc CHƯA CHE sẽ được gửi đi.'; note.className = 'mt-2 text-xs ' + (on ? 'text-slate-400' : 'text-amber-200');
+        };
+        if (box) box.onchange = draw; draw();
+      });
     }
 
     async function detectWithGeminiVision(canvas) {
@@ -3787,10 +3831,15 @@ async function detectSensitiveTextOCR(canvas) {
       const apiKey = aiKeyStore.gemini || db[currentUser]?.geminiKey || '';
       if (!apiKey) {
         showToast('Chưa cấu hình Gemini API Key ở Tab 7. Đang chạy bộ quét cục bộ thay thế!', 'warn');
-        return detectSensitiveTextOCR(canvas);
+        setScanProgress(true, 'Đang quét chữ ngay trên máy...', 65);
+        const tx = await detectSensitiveTextOCR(canvas); scanMark('ocr', !tx.failed); if (tx.failed) throw new Error('chưa quét được chữ, hãy kiểm tra mạng rồi thử lại.'); return tx;
       }
 
-      const base64 = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+      // BẮT BUỘC hỏi trước mỗi lần gửi: đây là chỗ duy nhất trong Studio mà ảnh rời khỏi máy
+      const choice = await askSendImageToAi(canvas);
+      if (!choice) throw Object.assign(new Error('declined'), { declined: true });
+      setScanProgress(true, 'Đang gửi ảnh phân tích qua Gemini Vision AI...', 65);
+      const base64 = choice.toDataURL('image/jpeg', 0.82).split(',')[1];
       const prompt = `Analyze this image (${canvas.width}x${canvas.height}px) for sensitive PII (faces, QR codes, phone numbers, ID cards, bank card numbers, home addresses). Return ONLY a JSON array of objects with keys: label (string), x (number), y (number), w (number), h (number).`;
 
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
@@ -3805,16 +3854,56 @@ async function detectSensitiveTextOCR(canvas) {
           }]
         })
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error('Gemini báo lỗi ' + res.status + (json?.error?.message ? ': ' + String(json.error.message).slice(0, 160) : ''));
+      if (!json?.candidates?.[0]?.content) throw new Error('Gemini không trả về kết quả, ảnh CHƯA được quét bằng AI.');
       const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
       const cleaned = rawText.replace(/```json|```/g, '').trim();
       const parsed = JSON.parse(cleaned);
       return Array.isArray(parsed) ? parsed : [];
     }
 
+    // Phóng to một ảnh toàn màn hình để soi kỹ
+    function zoomImage(src) {
+      const el = document.createElement('div'); el.className = 'fixed inset-0 z-[300] bg-black/90'; el.style.cssText = 'overflow:auto;padding:16px;cursor:zoom-out';
+      const im = new Image(); im.src = src; im.alt = 'Ảnh phóng to'; im.style.cssText = 'max-width:none;margin:0 auto;display:block'; el.appendChild(im);
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕ Đóng'; x.className = 'px-3 py-1.5 rounded-lg text-xs linear-btn-secondary text-slate-200'; x.style.cssText = 'position:fixed;top:12px;right:12px;background:#0B0D14'; el.appendChild(x);
+      const off = () => { el.remove(); document.removeEventListener('keydown', esc, true); }, esc = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); off(); } };
+      el.onclick = off; document.addEventListener('keydown', esc, true); document.body.appendChild(el);
+    }
+    // Hiện đúng ảnh sắp tải và những điều đáng lo; chỉ trả về true khi người dùng xác nhận đã xem
+    function reviewBeforeExport() {
+      const S = studioState;
+      return new Promise(resolve => {
+        const show = () => {
+          const weak = S.regions.filter(r => { const m = resolveMask(r); return safetyLevel(m.style, m.intensity) < 3; }), small = S.regions.filter(r => (+resolveMask(r).pad || 0) < 0);
+          const covered = S.regions.length + S.overlays.filter(o => o.kind === 'cover').length, warn = [];
+          if (!covered) warn.push('<b>Ảnh này chưa che vùng nào.</b>');
+          const bad = Object.keys(SCAN_KINDS).filter(k => S.scanFail.has(k)), not = Object.keys(SCAN_KINDS).filter(k => !S.scanned.has(k) && !S.scanFail.has(k));
+          if (bad.length) warn.push('Quét bị lỗi, chưa kiểm tra được: <b>' + bad.map(k => SCAN_KINDS[k]).join(', ') + '</b>.');
+          if (not.length) warn.push('Chưa quét tự động: <b>' + not.map(k => SCAN_KINDS[k]).join(', ') + '</b>.');
+          if (weak.length) warn.push(`${weak.length} vùng dùng kiểu mờ/khảm, <b>có thể bị đoán lại</b>. <button type="button" id="rv-black" class="text-indigo-300 hover:underline">Đổi sang Bôi đen</button>`);
+          if (small.length) warn.push(`${small.length} vùng che bị thu nhỏ, có thể hở mép.`);
+          const src = buildFinalComposedCanvas().toDataURL('image/jpeg', .92);
+          openCustomModal({
+            title: 'Xem lại trước khi tải ảnh',
+            body: 'Máy quét có thể bỏ sót. Hãy nhìn kỹ: còn số, tên, khuôn mặt hay mã nào đọc được không? Bấm vào ảnh để phóng to.',
+            extraHtml: `<img id="rv-img" src="${src}" alt="Ảnh sắp tải xuống" class="rounded-lg border hairline" style="max-width:100%;max-height:42vh;margin:0 auto;display:block;cursor:zoom-in">
+              ${warn.length ? `<div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 space-y-2">${warn.map(w => `<div>⚠️ ${w}</div>`).join('')}</div>` : `<p class="mt-3 text-xs text-emerald-300">✓ Đã che ${covered} vùng, đã quét mã QR, khuôn mặt và chữ.</p>`}`,
+            confirmText: covered ? 'Đã xem kỹ, tải xuống' : 'Vẫn tải ảnh chưa che', cancelText: 'Quay lại che thêm',
+            onConfirm: () => resolve(true), onCancel: () => resolve(false)
+          });
+          gE('rv-img').onclick = () => zoomImage(src);
+          const b = gE('rv-black'); if (b) b.onclick = () => { pushStudioHistory(); weak.forEach(r => { r.custom = Object.assign(r.custom || {}, { style: 'black', intensity: 100 }); }); renderRegionsList(); show(); };
+        };
+        show();
+      });
+    }
+
     // Xuất ảnh JPG sạch EXIF, gói ZIP & Báo cáo HTML
-    function exportCleanJPG() {
+    async function exportCleanJPG() {
       if (!studioState.sourceCanvas.width) return;
+      if (!await reviewBeforeExport()) return;
       const finalCanvas = buildFinalComposedCanvas();
       finalCanvas.toBlob((blob) => {
         const a = document.createElement('a');
@@ -3829,6 +3918,7 @@ async function detectSensitiveTextOCR(canvas) {
 
     async function exportBundleZIP() {
       if (!studioState.sourceCanvas.width || !window.JSZip) return;
+      if (!await reviewBeforeExport()) return;
       const zip = new JSZip();
       const finalCanvas = buildFinalComposedCanvas();
       const blob = await new Promise(r => finalCanvas.toBlob(r, 'image/jpeg', 0.94));
@@ -3870,10 +3960,8 @@ async function detectSensitiveTextOCR(canvas) {
       const ch = document.getElementById('ctx-channel').value;
       const doc = document.getElementById('ctx-doc').value;
       const sens = document.getElementById('ctx-sensitivity').value;
-      let recStyle = 'pixelate';
-      if (doc === 'idcard' || sens === 'high') recStyle = 'black';
-      else if (doc === 'chat') recStyle = 'blur';
-      else if (doc === 'travel') recStyle = 'emoji';
+      let recStyle = 'black';
+      if (doc === 'travel' && sens !== 'high') recStyle = 'emoji';
 
       const labels = { pixelate: 'Khảm Pixelate', blur: 'Mờ mịn Gaussian', black: 'Bôi đen tuyệt đối', emoji: 'Sticker Emoji' };
       document.getElementById('ctx-recommendation-box').innerHTML =
@@ -3882,16 +3970,16 @@ async function detectSensitiveTextOCR(canvas) {
 
     function applyPreset(presetKey) {
       const map = {
-        fb_flex: { style: 'pixelate', wm: false, msg: 'Đã áp dụng Preset Khoe đơn: Che Pixelate QR & SĐT.' },
+        fb_flex: { style: 'black', wm: false, msg: 'Đã áp dụng Preset Khoe đơn: Bôi đen QR & SĐT.' },
         kyc_id: { style: 'black', wm: true, msg: 'Đã áp dụng Preset CCCD/KYC: Bôi đen + Bật Watermark chéo.' },
         travel_checkin: { style: 'emoji', wm: false, msg: 'Đã áp dụng Preset Check-in: Sticker Emoji & che Barcode.' },
-        chat_screenshot: { style: 'blur', wm: false, msg: 'Đã áp dụng Preset Chụp Chat: Mờ mịn Gaussian.' },
+        chat_screenshot: { style: 'black', wm: false, msg: 'Đã áp dụng Preset Chụp Chat: Bôi đen thông tin trong tin nhắn.' },
         bank_receipt: { style: 'stripe', wm: false, msg: 'Đã áp dụng Preset Biên lai: Sọc bảo mật STK.' },
         kids_family: { style: 'emoji', wm: false, msg: 'Đã áp dụng Preset Gia đình: Sticker Emoji khuôn mặt.' }
       };
       const p = map[presetKey];
       if (!p) return;
-      applyMaskSetting({ style: p.style }, 'all');
+      applyMaskSetting({ style: p.style, intensity: 100 }, 'all');
       studioState.watermark.enabled = p.wm;
       document.getElementById('wm-enabled').checked = p.wm;
       switchAppTab('studio');
@@ -4364,30 +4452,84 @@ async function detectSensitiveTextOCR(canvas) {
 
 
     // ---------- Lưu & mở lại file đã che trong lịch sử (chỉ lưu bản ĐÃ CHE, không lưu file gốc) ----------
+    // Mặc định lịch sử CHỈ nằm trong bộ nhớ của tab (không ghi xuống ổ đĩa). Người dùng tự chọn giữ lại thì mới dùng IndexedDB.
+    // pclip_wipe_on_close: '1' = không ghi đĩa, '0' = giữ trên máy, chưa có = mặc định không ghi đĩa (nếu máy đang có lịch sử cũ thì hỏi trước)
+    const HIST_KEY = 'pclip_wipe_on_close', HIST_RAM_MAX = 300 * 1048576;
+    const _hm = { mem: true, ask: 0, logs: [], blobs: new Map(), next: Date.now() };
+    const idbDone = tx => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => no(tx.error || new Error('IndexedDB')); });
+    const idbGet = rq => new Promise((ok, no) => { rq.onsuccess = () => ok(rq.result); rq.onerror = () => no(rq.error); });
+    async function histDiskClear() { const db = await openHistoryIDB(); try { const tx = db.transaction(['logs', 'blobs'], 'readwrite'); tx.objectStore('logs').clear(); tx.objectStore('blobs').clear(); await idbDone(tx); } finally { db.close(); } }
+    const _histReady = (async () => {
+      let v = null; try { v = localStorage.getItem(HIST_KEY); } catch { }
+      try {
+        if (v === '0') _hm.mem = false;
+        else if (v === '1') await histDiskClear();
+        else { const db = await openHistoryIDB(); const n = await idbGet(db.transaction('logs', 'readonly').objectStore('logs').count()); db.close(); if (n) { _hm.mem = false; _hm.ask = n; } }
+      } catch (err) { console.warn('histReady', err); }
+    })();
+    const histStore = {
+      async addBlobs(list) {
+        await _histReady;
+        if (_hm.mem) {
+          const ids = list.map(b => { const id = _hm.next++; _hm.blobs.set(id, b); return id; });
+          let sum = 0; _hm.blobs.forEach(b => sum += b.size); for (const [id, b] of _hm.blobs) { if (sum <= HIST_RAM_MAX) break; _hm.blobs.delete(id); sum -= b.size; } // bỏ file cũ nhất khi quá nhiều
+          return ids;
+        }
+        const db = await openHistoryIDB(); try { const tx = db.transaction('blobs', 'readwrite'), st = tx.objectStore('blobs'), rq = list.map(b => idbGet(st.add({ blob: b }))); rq.forEach(p => p.catch(() => { })); await idbDone(tx); return await Promise.all(rq); } finally { db.close(); }
+      },
+      async getBlob(id) { await _histReady; if (_hm.mem) return _hm.blobs.get(id) || null; const db = await openHistoryIDB(); try { const r = await idbGet(db.transaction('blobs', 'readonly').objectStore('blobs').get(id)); return r ? r.blob : null; } finally { db.close(); } },
+      async addLog(rec) { await _histReady; if (_hm.mem) { _hm.logs.push({ ...rec, id: _hm.next++ }); return; } const db = await openHistoryIDB(); try { const tx = db.transaction('logs', 'readwrite'); tx.objectStore('logs').add(rec); await idbDone(tx); } finally { db.close(); } },
+      async all() { await _histReady; if (_hm.mem) return _hm.logs.slice(); const db = await openHistoryIDB(); try { return await idbGet(db.transaction('logs', 'readonly').objectStore('logs').getAll()); } finally { db.close(); } },
+      async del(id, blobIds) { await _histReady; if (_hm.mem) { _hm.logs = _hm.logs.filter(r => r.id !== id); blobIds.forEach(b => _hm.blobs.delete(b)); return; } const db = await openHistoryIDB(); try { const tx = db.transaction(['logs', 'blobs'], 'readwrite'); blobIds.forEach(b => tx.objectStore('blobs').delete(b)); tx.objectStore('logs').delete(id); await idbDone(tx); } finally { db.close(); } },
+      ramClear() { _hm.logs = []; _hm.blobs.clear(); },
+      async clear() { await _histReady; this.ramClear(); await histDiskClear(); }
+    };
+    // Đổi nơi lưu và chuyển các bản ghi đang có sang nơi mới
+    async function histSetMode(mem) {
+      await _histReady;
+      if (mem !== _hm.mem) {
+        const db = await openHistoryIDB();
+        try {
+          if (mem) {
+            const tx = db.transaction(['logs', 'blobs'], 'readonly'), [logs, blobs] = await Promise.all([idbGet(tx.objectStore('logs').getAll()), idbGet(tx.objectStore('blobs').getAll())]);
+            _hm.logs = logs; _hm.blobs = new Map(blobs.map(b => [b.id, b.blob])); _hm.next = Math.max(_hm.next, ...logs.map(r => r.id + 1), ...blobs.map(b => b.id + 1));
+          } else {
+            const tx = db.transaction(['logs', 'blobs'], 'readwrite'); _hm.logs.forEach(r => tx.objectStore('logs').put(r)); _hm.blobs.forEach((blob, id) => tx.objectStore('blobs').put({ id, blob })); await idbDone(tx);
+          }
+        } finally { db.close(); }
+        _hm.mem = mem; if (mem) await histDiskClear(); else histStore.ramClear();
+      }
+      _hm.ask = 0; localStorage.setItem(HIST_KEY, mem ? '1' : '0'); histModeUi(); await loadHistoryTable();
+    }
+    function histModeUi() {
+      const c = document.getElementById('privacy-wipe-on-close'); if (c) c.checked = _hm.mem;
+      const n = document.getElementById('hist-mode-note'); if (n) n.textContent = _hm.mem ? 'Lịch sử chỉ nằm trong bộ nhớ tạm của tab này: tải lại trang, đóng tab hoặc đăng xuất là mất hẳn.' : 'Lịch sử đang được giữ trên máy này, không mã hóa. Đừng bật trên máy dùng chung.';
+    }
+    // Máy đang có lịch sử lưu từ bản cũ: hỏi một lần, không tự ý xóa
+    async function histAskOld() {
+      await _histReady; if (!_hm.ask) return;
+      if (!document.getElementById('custom-modal').classList.contains('hidden')) { setTimeout(histAskOld, 1500); return; }
+      if (!currentUser) return;
+      openCustomModal({
+        title: 'Lịch sử cũ trên máy này', body: `Trình duyệt đang lưu ${_hm.ask} bản ghi lịch sử kèm ảnh đã che. Từ bản này, lịch sử mặc định tự mất khi đóng tab để không ai dùng chung máy xem được. Bạn muốn làm gì với lịch sử cũ?`,
+        confirmText: 'Tự xóa khi đóng tab', cancelText: 'Giữ lại trên máy', onConfirm: () => histSetMode(true), onCancel: () => histSetMode(false)
+      });
+    }
+    window.addEventListener('storage', async ev => { // thẻ khác vừa đổi thiết lập
+      if (ev.key !== HIST_KEY || ev.newValue === null) return; await _histReady; const mem = ev.newValue !== '0';
+      if (mem !== _hm.mem) histSetMode(mem).catch(() => { });
+    });
     async function histSaveFiles(items) {
       const out = [];
       if (!items || !items.length) return out;
       try {
-        const db = await openHistoryIDB(), tx = db.transaction('blobs', 'readwrite'), st = tx.objectStore('blobs');
         const mime = it => it.blob.type || (/\.pdf$/i.test(it.name || '') ? 'application/pdf' : 'image/jpeg');
-        const ids = items.map(it => new Promise(res => {
-          try { const rq = st.add({ blob: it.blob.type ? it.blob : it.blob.slice(0, it.blob.size, mime(it)) }); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }
-          catch { res(null); }
-        }));
-        let ok = false;
-        await new Promise(res => { tx.oncomplete = () => { ok = true; res(); }; tx.onerror = () => res(); tx.onabort = () => res(); });
-        if (!ok) return out;
-        const got = await Promise.all(ids);
-        items.forEach((it, i) => { if (got[i] != null) { const { blob, ...meta } = it; out.push({ ...meta, blobId: got[i], type: mime(it), size: blob.size }); } });
+        const got = await histStore.addBlobs(items.map(it => it.blob.type ? it.blob : it.blob.slice(0, it.blob.size, mime(it))));
+        items.forEach((it, i) => { const { blob, ...meta } = it; out.push({ ...meta, blobId: got[i], type: mime(it), size: blob.size }); });
       } catch (err) { console.warn('histSaveFiles', err); }
       return out;
     }
-    async function histGetBlob(id) {
-      try {
-        const db = await openHistoryIDB();
-        return await new Promise(res => { const rq = db.transaction('blobs', 'readonly').objectStore('blobs').get(id); rq.onsuccess = () => res(rq.result ? rq.result.blob : null); rq.onerror = () => res(null); });
-      } catch { return null; }
-    }
+    async function histGetBlob(id) { try { return await histStore.getBlob(id); } catch { return null; } }
     async function studioDetailWithFile(action, extra, knownBlob) {
       const d = studioHistoryDetail(action, extra);
       try {
@@ -4448,20 +4590,15 @@ const HIST_KINDS = { all: 'Tất cả', image: '🖼️ Ảnh', text: '📝 Văn
     }
     async function addHistoryRecord(moduleName, desc, count, detail) {
       try {
-        const db = await openHistoryIDB(), tx = db.transaction('logs', 'readwrite');
-        tx.objectStore('logs').add({ user: currentUser || 'guest', time: new Date().toLocaleString('vi-VN'), ts: Date.now(), moduleName, desc, count, detail: detail || null });
-        await new Promise(res => { tx.oncomplete = res; tx.onerror = res; });
+        await histStore.addLog({ user: currentUser || 'guest', time: new Date().toLocaleString('vi-VN'), ts: Date.now(), moduleName, desc, count, detail: detail || null });
         await loadHistoryTable();
-      } catch { }
+      } catch (err) { console.warn('addHistoryRecord', err); }
     }
     function histKind(r) { return r.detail?.kind || (/ảnh|studio/i.test(r.moduleName) ? 'image' : /văn bản/i.test(r.moduleName) ? 'text' : 'other'); }
     function histSub(r) { const d = r.detail; if (!d) return ''; return d.kind === 'image' ? d.imageType : d.kind === 'text' ? d.textType : d.kind === 'game' ? `${d.gameName} • ${d.diffName}` : ''; }
     async function loadHistoryTable() {
       const tbody = document.getElementById('history-table-body'); if (!tbody) return;
-      try {
-        const db = await openHistoryIDB(), req = db.transaction('logs', 'readonly').objectStore('logs').getAll();
-        req.onsuccess = () => { _hist.rows = (req.result || []).filter(r => r.user === currentUser).reverse(); renderHistoryRows(); };
-      } catch { }
+      try { _hist.rows = (await histStore.all()).filter(r => r.user === currentUser).reverse(); renderHistoryRows(); } catch { }
     }
     function setHistFilter(k) { _hist.filter = k; renderHistoryRows(); }
     function renderHistoryRows() {
@@ -4583,24 +4720,14 @@ const HIST_KINDS = { all: 'Tất cả', image: '🖼️ Ảnh', text: '📝 Văn
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `privacy-clip-history-${Date.now()}.json`; a.click();
     }
 
-        async function deleteHistoryItem(id) {
-      const db = await openHistoryIDB();
-      const tx = db.transaction(['logs', 'blobs'], 'readwrite');
+    async function deleteHistoryItem(id) {
       const rec = _hist.rows.find(x => x.id === id);
-      ((rec && rec.detail && rec.detail.outputs) || []).forEach(f => tx.objectStore('blobs').delete(f.blobId));
-      tx.objectStore('logs').delete(id);
-      tx.oncomplete = () => loadHistoryTable();
+      await histStore.del(id, ((rec && rec.detail && rec.detail.outputs) || []).map(f => f.blobId)); await loadHistoryTable();
     }
 
     async function clearHistoryDB(silent = false) {
-      const db = await openHistoryIDB();
-      const tx = db.transaction(['logs', 'blobs'], 'readwrite');
-      tx.objectStore('logs').clear();
-      tx.objectStore('blobs').clear();
-      tx.oncomplete = () => {
-        loadHistoryTable();
-        if (!silent) showToast('Đã xóa sạch nhật ký lịch sử.', 'info');
-      };
+      await histStore.clear(); _hm.ask = 0; await loadHistoryTable();
+      if (!silent) showToast('Đã xóa sạch nhật ký lịch sử.', 'info');
     }
 
     // =========================================================================
@@ -6146,7 +6273,7 @@ const gE = id => document.getElementById(id);
       const LABELS = { face: ['KHUÔN MẶT', '#FB7185'], qr: ['MÃ QR', '#FBBF24'], pii: ['ĐÃ CHE', '#818CF8'] };
       function maskBox(c, src, b, o) {
         const style = (o.styles && o.styles[b.kind]) || o.style || 'black', t = Math.min(1, Math.max(.05, (+o.intensity || 100) / 100));
-        const x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h), md = Math.min(w, h), al = Math.min(1, .55 + t * .6);
+        const x = Math.round(b.x), y = Math.round(b.y), w = Math.round(b.w), h = Math.round(b.h), md = Math.min(w, h), al = 1; // kiểu đặc luôn che kín, không bao giờ trong suốt
         if (w <= 2 || h <= 2) return;
         c.save(); c.beginPath();
         if (o.shape === 'ellipse') c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); else if (o.shape === 'round' && c.roundRect) c.roundRect(x, y, w, h, md * .22); else c.rect(x, y, w, h);
@@ -6713,9 +6840,8 @@ const gE = id => document.getElementById(id);
       gE('batch-intensity-val').textContent = gE('batch-intensity').value + '%';
       const used = split.checked ? ['face', 'qr', 'pii'].map(k => gE('batch-style-' + k).value) : [gE('batch-style').value];
       gE('batch-emoji-wrap').classList.toggle('hidden', !used.includes('emoji'));
-      const t = +gE('batch-intensity').value, weak = used.filter(s => !BATCH_SOLID.includes(s)), thin = BATCH_SOLID.some(s => used.includes(s)) && t < 75, h = gE('batch-style-hint');
-      if (weak.length) { h.className = h.className.replace(/text-(slate-300|emerald-300|amber-200)/, 'text-amber-200'); h.textContent = '⚠ Mờ / Pixelate / Kính mờ / Nhiễu vẫn giữ lại một phần hình dạng nên có thể bị làm rõ lại bằng AI. Với CCCD, OTP, số thẻ hãy dùng kiểu bôi đen, sọc, nhãn, chấm hoặc emoji ở cường độ 100%.'; }
-      else if (thin) { h.className = h.className.replace(/text-(slate-300|emerald-300|amber-200)/, 'text-amber-200'); h.textContent = '⚠ Cường độ dưới 75% làm lớp che trong suốt một phần, chữ phía sau có thể còn mờ nhìn thấy. Nên để 100% cho dữ liệu nhạy cảm.'; }
+      const weak = used.filter(s => !BATCH_SOLID.includes(s)), h = gE('batch-style-hint');
+      if (weak.length) { h.className = h.className.replace(/text-(slate-300|emerald-300|amber-200)/, 'text-amber-200'); h.textContent = '⚠ Mờ / Pixelate / Kính mờ / Nhiễu vẫn giữ lại một phần hình dạng nên có thể bị làm rõ lại bằng AI. Với CCCD, OTP, số thẻ hãy dùng kiểu bôi đen, sọc, nhãn, chấm hoặc emoji.'; }
       else { h.className = h.className.replace(/text-(slate-300|emerald-300|amber-200)/, 'text-emerald-300'); h.textContent = '✓ Kiểu che này xóa hẳn dữ liệu bên dưới, không thể khôi phục.'; }
       batchPreviewSoon();
     }
@@ -6771,8 +6897,8 @@ const gE = id => document.getElementById(id);
         const sum = k => ok.reduce((s, i) => s + i.counts[k], 0), regions = sum('face') + sum('qr') + sum('pii');
         batchUpdateGlobal(`Hoàn tất ${ok.length}/${S.items.length} file • ${regions} vùng đã che • ZIP ${batchFmt(S.zipBlob.size)}`);
         gE('batch-download').classList.remove('hidden');
-        showToast(`Đã xử lý ${ok.length}/${S.items.length} file, che ${regions} vùng. Đang tải ZIP…`, 'success');
-        batchDownload();
+        showToast(`Đã xử lý ${ok.length}/${S.items.length} file, che ${regions} vùng.`, 'success');
+        reviewBatch(ctx.saved.slice());
         incrementUserStats(ok.length, regions);
         const outputs = await histSaveFiles(ctx.saved); ctx.saved = [];
         const errors = S.items.filter(i => i.status === 'error').map(i => ({ name: i.file.name, note: i.note || '' }));
@@ -6787,6 +6913,24 @@ const gE = id => document.getElementById(id);
         S.items.forEach(i => { if (i.pdf) { try { i.pdf.destroy(); } catch { } i.pdf = null; } i.pageRes = null; i.result = null; });
         S.cur = null; S.pool = null; S.running = false; batchSetBusyUi(false); S.items.forEach(batchUpdateRow);
       }
+    }
+    // Cho xem lại kết quả trước khi tải ZIP; file không tìm thấy gì để che được nêu tên
+    function reviewBatch(files) {
+      const e = escapeHtml, urls = [], none = files.filter(f => !(f.face + f.qr + f.pii)), warned = files.filter(f => f.warn), imgs = files.filter(f => f.kind === 'image').sort((a, b) => (a.face + a.qr + a.pii ? 1 : 0) - (b.face + b.qr + b.pii ? 1 : 0)), pdfs = files.length - imgs.length;
+      const names = l => l.slice(0, 5).map(f => e(f.label)).join(', ') + (l.length > 5 ? ` và ${l.length - 5} file khác` : ''), warn = [];
+      if (none.length) warn.push(`<b>Không tìm thấy gì để che</b> trong: ${names(none)}.`);
+      if (warned.length) warn.push(`<b>Quét chưa đầy đủ</b>: ${names(warned)}.`);
+      const done = () => urls.forEach(u => URL.revokeObjectURL(u));
+      openCustomModal({
+        title: 'Xem lại trước khi tải ZIP',
+        body: 'Máy quét có thể bỏ sót. Hãy bấm vào từng ảnh để phóng to và kiểm tra trước khi gửi cho người khác.',
+        extraHtml: `${warn.length ? `<div class="mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 space-y-2">${warn.map(w => `<div class="break-all">⚠️ ${w}</div>`).join('')}</div>` : ''}
+          <div id="rvb" class="grid grid-cols-3 gap-2"></div>
+          <p class="mt-2 text-xs text-slate-400">${imgs.length > 60 ? `Đang hiện 60/${imgs.length} ảnh. ` : ''}${pdfs ? `${pdfs} file PDF: mở ở mục Lịch sử hoặc sau khi giải nén để xem.` : ''}</p>`,
+        confirmText: 'Đã xem kỹ, tải ZIP', cancelText: 'Để sau', onConfirm: () => { done(); batchDownload(); }, onCancel: done
+      });
+      const box = gE('rvb');
+      imgs.slice(0, 60).forEach(f => { const u = URL.createObjectURL(f.blob); urls.push(u); const im = new Image(); im.src = u; im.loading = 'lazy'; im.alt = f.label; im.title = f.label; im.style.cssText = 'width:100%;height:84px;object-fit:cover;cursor:zoom-in;border-radius:8px' + (f.face + f.qr + f.pii && !f.warn ? '' : ';outline:2px solid #FBBF24'); im.onclick = () => zoomImage(u); box.appendChild(im); });
     }
     function batchCancel() { if (!batchState.running) return; batchState.cancel = true; if (batchState.pool) batchState.pool.terminate(); batchUpdateGlobal('Đang hủy…'); }
     function batchDownload() {
@@ -6894,14 +7038,14 @@ const gE = id => document.getElementById(id);
         } catch (e) { console.warn('FaceDetector gốc lỗi, chuyển sang MediaPipe.', e); }
       }
       // 2. MediaPipe BlazeFace (Safari, Firefox, Chrome chưa bật FaceDetector)
-      if (!_faceMpPromise && Date.now() - _faceMpFailAt < 30000) return []; // vừa lỗi: tạm không thử lại
+      if (!_faceMpPromise && Date.now() - _faceMpFailAt < 30000) return Object.assign([], { failed: true }); // vừa lỗi: tạm không thử lại
       try {
         const det = await faceLoadMp();
         return faceList(det.detect(canvas).detections.map(d => ({ x: d.boundingBox.originX, y: d.boundingBox.originY, w: d.boundingBox.width, h: d.boundingBox.height })), canvas);
       } catch (err) {
         console.warn('Không tải được MediaPipe Face Detection.', err);
         faceNotify('Không tải được mô hình nhận diện khuôn mặt (cần mạng lần đầu). Khuôn mặt CHƯA được quét — hãy kiểm tra kết nối rồi thử lại.', 'error');
-        return [];
+        return Object.assign([], { failed: true });
       }
     }
 
@@ -6916,6 +7060,8 @@ const gE = id => document.getElementById(id);
           studioState.overlays = [];
           studioState.selectedId = null;
           studioState.selectedOverlayId = null;
+          studioState.history = []; studioState.redoStack = []; studioState.meta = null; studioState.nextMeta = null; studioState.cropRect = null; studioState.typeRules = {};
+          studioState.scanned = new Set(); studioState.scanFail = new Set(); studioState.ver++; _cc = { k: '', c: null };
           if (studioState.sourceCanvas) {
             const ctx = studioState.sourceCanvas.getContext('2d');
             ctx.clearRect(0, 0, studioState.sourceCanvas.width, studioState.sourceCanvas.height);
@@ -6924,6 +7070,8 @@ const gE = id => document.getElementById(id);
         }
         const scanner = document.getElementById('text-scanner-input'); if (scanner) scanner.value = '';
         const safe = document.getElementById('text-sanitized-output'); if (safe) safe.value = '';
+        const hl = document.getElementById('text-highlight-preview'); if (hl) hl.innerHTML = '<span class="text-slate-500 italic">Chưa có nội dung...</span>';
+        window._lastText = null; renderRegionsList();
         clearAiRelayMap();
         if (typeof batchState !== 'undefined' && !batchState.running) batchReset(true);
         const response = document.getElementById('ai-relay-response-input'); if (response) response.value = '';
@@ -6946,8 +7094,10 @@ const gE = id => document.getElementById(id);
       localStorage.setItem('pclip_autopurge_min', String(_privacyAutoPurgeMinutes));
       resetPrivacyIdleTimer();
     }
-    function toggleWipeOnClose(checked) {
-      localStorage.setItem('pclip_wipe_on_close', checked ? '1' : '0');
+    async function toggleWipeOnClose(checked) {
+      try { await histSetMode(checked); showToast(checked ? 'Lịch sử sẽ tự mất khi đóng tab hoặc đăng xuất.' : 'Lịch sử sẽ được giữ trên máy này. Đừng bật trên máy dùng chung.', checked ? 'success' : 'warn'); }
+      catch (err) { console.warn(err); histModeUi(); showToast('Chưa đổi được thiết lập lịch sử.', 'error'); }
+      auditLocalPrivacyStorage();
     }
     async function auditLocalPrivacyStorage() {
       const target = document.getElementById('privacy-storage-audit');
@@ -6963,19 +7113,13 @@ const gE = id => document.getElementById(id);
         }
       } catch {}
       try {
-        const db = await openHistoryIDB();
-        historyCount = await new Promise(resolve => {
-          if (!db.objectStoreNames.contains('logs')) return resolve(0);
-          const req = db.transaction('logs','readonly').objectStore('logs').count();
-          req.onsuccess = () => resolve(req.result); req.onerror = () => resolve('Không khả dụng');
-        });
-        db.close();
+        historyCount = (await histStore.all()).length;
       } catch {}
       const hasImage = !!(typeof studioState !== 'undefined' && studioState.sourceCanvas && studioState.sourceCanvas.width > 1 && studioState.sourceCanvas.height > 1);
       target.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-3 gap-2">
         <div class="rounded-lg bg-white/[0.03] p-2"><b class="text-white">${(bytes/1024).toFixed(2)} KB</b><p>Hồ sơ / dữ liệu localStorage</p></div>
         <div class="rounded-lg bg-white/[0.03] p-2"><b class="text-white">${vaultCount}</b><p>Mục trong PII Vault (RAM)</p></div>
-        <div class="rounded-lg bg-white/[0.03] p-2"><b class="text-white">${historyCount}</b><p>Bản ghi lịch sử IndexedDB</p></div>
+        <div class="rounded-lg bg-white/[0.03] p-2"><b class="text-white">${historyCount}</b><p>Bản ghi lịch sử (${_hm.mem ? 'chỉ trong RAM' : 'lưu trên máy'})</p></div>
         <div class="rounded-lg bg-white/[0.03] p-2"><b class="text-white">${hasImage ? 'Có ảnh' : 'Trống'}</b><p>Ảnh trong RAM Studio</p></div>
         <div class="rounded-lg bg-white/[0.03] p-2"><b class="text-emerald-300">0 kết nối</b><p>Kết nối máy chủ telemetry</p></div>
       </div>`;
@@ -6983,17 +7127,11 @@ const gE = id => document.getElementById(id);
     function setupPrivacyCenter() {
       const purge = document.getElementById('privacy-autopurge-min');
       if (purge) purge.value = String(_privacyAutoPurgeMinutes);
-      const wipe = document.getElementById('privacy-wipe-on-close');
-      if (wipe) wipe.checked = localStorage.getItem('pclip_wipe_on_close') === '1';
+      _histReady.then(histModeUi);
       auditLocalPrivacyStorage();
       resetPrivacyIdleTimer();
     }
     ['mousemove','keydown','click'].forEach(type => window.addEventListener(type, resetPrivacyIdleTimer, { passive: true }));
-    window.addEventListener('beforeunload', () => {
-      if (localStorage.getItem('pclip_wipe_on_close') === '1') {
-        try { indexedDB.deleteDatabase('PrivacyClipHistoryDB'); } catch {}
-      }
-    });
     const _v7SwitchAppTab = switchAppTab;
     switchAppTab = function(tabName) {
       _v7SwitchAppTab(tabName);

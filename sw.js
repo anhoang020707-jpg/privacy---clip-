@@ -1,5 +1,5 @@
 // Privacy Clip: chạy khi mất mạng. Đổi số phiên bản ở CACHE_NAME mỗi khi muốn xoá sạch bộ nhớ đệm cũ.
-const CACHE_NAME = "privacy-clip-v9-shell-1";
+const CACHE_NAME = "privacy-clip-v10-shell-1";
 const APP_SHELL = [
   "./",
   "./index.html",
