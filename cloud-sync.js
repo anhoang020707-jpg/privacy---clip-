@@ -158,17 +158,30 @@
     e.preventDefault();
     if (REG.step < 3 || ![1, 2, 3].every(s => regValidate(s))) return orig.register(e);
     const username = gE('reg-user').value.trim().toLowerCase(), email = normGmail(gE('reg-gmail').value), password = gE('reg-pass').value, btn = gE('reg-submit');
-    let S;
+    let S, exists = null;
     try {
       authBusy(btn, true, 'Đang tạo tài khoản…'); await chain;
       const pass = await cloudPass(email, password), { data, error } = await sb.auth.signUp({ email, password: pass });
-      if (error) return authErr('reg-err-3', /already/i.test(error.code + error.message) ? 'Gmail này đã có tài khoản. Hãy đăng nhập bằng Gmail đó.' : isNet(error) ? 'Không kết nối được máy chủ. Đăng ký cần có mạng.' : error.message);
-      if (!data.session) return authErr('reg-err-3', 'Hãy tắt "Confirm email" trong Supabase rồi thử lại.');
-      S = { uid: data.user.id, key: username, email, pass, name: username };
+      // Gmail đã đăng ký (thường do bấm lại lần hai): đúng mật khẩu thì đăng nhập luôn thay vì báo lỗi
+      if (error && /already/i.test(error.code + error.message)) exists = (await sb.auth.signInWithPassword({ email, password: pass })).error ? 'wrong' : 'ok';
+      else if (error) return authErr('reg-err-3', isNet(error) ? 'Không kết nối được máy chủ. Đăng ký cần có mạng.' : error.message);
+      else if (!data.session) return authErr('reg-err-3', 'Hãy tắt "Confirm email" trong Supabase rồi thử lại.');
+      else S = { uid: data.user.id, key: username, email, pass, name: username };
     } catch (err) { return authErr('reg-err-3', err.message); }
     finally { authBusy(btn, false); }
+    if (exists) {
+      switchAuthMode('login'); gE('login-user').value = email; gE('login-pass').value = exists === 'ok' ? password : '';
+      if (exists === 'wrong') return authErr('login-err', 'Gmail này đã đăng ký trước đó. Hãy nhập mật khẩu đã đặt, hoặc bấm "Quên mật khẩu?".');
+      await window.handleLogin(e); if (currentUser) showToast('Gmail này đã đăng ký từ trước nên ứng dụng đưa bạn vào tài khoản đó.', 'info');
+      return;
+    }
     await orig.register(e);
     const rec = getUsersDB()[username]; if (!rec) return;
+    // Hộp thoại thành công: chỉ còn một nút để không rơi lại vào biểu mẫu đăng ký
+    const cancel = gE('modal-cancel'); cancel.classList.add('hidden');
+    gE('modal-confirm').addEventListener('click', () => cancel.classList.remove('hidden'), { once: true });
+    gE('modal-confirm').textContent = 'Vào ứng dụng'; gE('modal-extra').innerHTML = '';
+    gE('modal-body').textContent = 'Tài khoản đã lưu trên máy chủ. Trên thiết bị khác, hãy đăng nhập bằng ' + email + ' và mật khẩu vừa đặt. Nếu quên mật khẩu, mã xác nhận sẽ được gửi về Gmail này.';
     // Chưa lưu được cũng không sao: base rỗng nên lần đồng bộ đầu sẽ gửi lên
     setMeta(username, { uid: S.uid, base: null }); next = S;
     lock(async () => { const d = pick(rec, username), v = await putRow(S.uid, d); if (v !== null && !(getMeta(username) || {}).version) setMeta(username, { uid: S.uid, version: v, base: d }); }).catch(() => { });
