@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "Privacy Clip — Pro Edition",
-  "short_name": "Privacy Clip",
-  "description": "Công cụ bảo vệ quyền riêng tư, xử lý ảnh, PDF và dữ liệu ngay trên trình duyệt.",
+  "name": "Privex",
+  "short_name": "Privex",
+  "description": "Che thông tin trên ảnh, giữ giấy tờ trong két mã hóa, cảnh báo lừa đảo.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#06070B",
-  "theme_color": "#06070B",
+  "background_color": "#F3F9FB",
+  "theme_color": "#1D6F95",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -22,6 +22,44 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Đang có người gọi",
+      "short_name": "Có người gọi",
+      "url": "./?mo=goi",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Chụp kín giấy tờ",
+      "short_name": "Chụp kín",
+      "url": "./?mo=chup",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Soi tin nhắn",
+      "short_name": "Soi tin",
+      "url": "./?mo=soi",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

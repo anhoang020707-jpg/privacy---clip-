@@ -1,16 +1,18 @@
-# Privacy Clip — GitHub Pages
+# Privex v8
 
-## Deploy
-1. Tạo repository GitHub mới, chọn Public.
-2. Upload toàn bộ nội dung thư mục này (không upload ZIP thay cho nội dung).
-3. Vào Settings → Pages.
-4. Build and deployment: Deploy from a branch.
-5. Branch: `main`, folder: `/(root)` → Save.
-6. Chờ GitHub Pages triển khai, mở URL GitHub Pages được cung cấp.
+Che thông tin trên ảnh ngay trên máy người dùng, két mã hóa đồng bộ qua Supabase.
 
-## Lưu ý
-- Trang được đóng gói dưới dạng website tĩnh/PWA.
-- Một số thư viện được tải từ CDN nên lần tải đầu cần Internet.
-- Service worker cache app shell và các tài nguyên GET đã tải khi sử dụng; không đảm bảo mọi mô hình OCR/AI lớn đều offline.
-- Các tính năng tài khoản trong HTML hiện tại là lưu cục bộ trên trình duyệt. GitHub Pages không cung cấp backend hoặc database dùng chung giữa nhiều người.
-- Không đưa API key bí mật hoặc dữ liệu cá nhân thật lên repository công khai.
+- `index.html`, `app.css`: giao diện
+- `engine.js`: quét, che, két, lịch sử
+- `features.js`: che theo nơi nhận, soi như kẻ xấu, bản riêng từng người, mẫu giấy tờ, soi lừa đảo
+- `read.js`: đọc chữ trong ảnh, nhận ra thông tin cá nhân kiểu Việt Nam
+- `scam.js`: các kiểu lừa đảo
+- `tools.js`: Chụp kín, Mật khẩu, Đang có người gọi, chạm vào chữ để che
+- `brand.js`: logo, hiệu ứng, trang giới thiệu, Mực nhìn theo chuột
+- `more.js`: đọc ảnh chụp tin nhắn, hướng dẫn khi lỡ lộ, câu từ chối, lời nhắc, chế độ chữ to
+- `muc.js`: trợ lý Mực, chạy trên máy
+- `cloud-sync.js`, `supabase-config.js`: tài khoản và đồng bộ
+- `sw.js`: chạy khi mất mạng. Mỗi lần sửa file, đổi số trong `CACHE_NAME` để máy người dùng nhận bản mới
+- `chinh-sach.html`: bản nháp chính sách riêng tư, cần điền phần trong ngoặc vuông
+
+Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay mật khẩu nào.

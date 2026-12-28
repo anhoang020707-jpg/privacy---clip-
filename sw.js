@@ -1,11 +1,26 @@
-// Privacy Clip: chạy khi mất mạng. Đổi số phiên bản ở CACHE_NAME mỗi khi muốn xoá sạch bộ nhớ đệm cũ.
-const CACHE_NAME = "privacy-clip-v10-shell-1";
+// Privex: chạy khi mất mạng. Đổi số phiên bản ở CACHE_NAME mỗi khi muốn xoá sạch bộ nhớ đệm cũ.
+const CACHE_NAME = "privacy-clip-v14-shell-1";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./cloud-sync.js?v=3",
-  "./tailwind.css",
+  "./guard.js",
+  "./app.css",
   "./supabase-config.js",
+  "./engine.js?v=8",
+  "./cloud-sync.js?v=8",
+  "./features.js?v=8",
+  "./read.js?v=8",
+  "./scam.js?v=8",
+  "./brand.js?v=8",
+  "./ui.js?v=8",
+  "./more.js?v=8",
+  "./tools.js?v=8",
+  "./muc.js?v=8",
+  "./pwa.js?v=8",
+  "./chinh-sach.html",
+  "./fonts/bevietnam-regular.woff",
+  "./fonts/bevietnam-medium.woff",
+  "./fonts/bevietnam-semibold.woff",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.png",
@@ -37,7 +52,7 @@ self.addEventListener("fetch", event => {
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
 
   // Dữ liệu tài khoản và API có khoá: luôn hỏi thẳng máy chủ, KHÔNG BAO GIỜ lưu đệm.
-  if (url.hostname.endsWith(".supabase.co") || request.headers.has("authorization") || request.headers.has("apikey")) return;
+  if (url.hostname.endsWith(".supabase.co") || url.hostname === "api.pwnedpasswords.com" || request.headers.has("authorization") || request.headers.has("apikey")) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);

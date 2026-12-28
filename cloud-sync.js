@@ -1,11 +1,11 @@
-// Privacy Clip: đăng nhập, quên mật khẩu và đồng bộ nhiều thiết bị qua Supabase
+// Privex: đăng nhập, quên mật khẩu và đồng bộ nhiều thiết bị qua Supabase
 // Mỗi máy nhớ bản đồng bộ gần nhất (base). Khi hai máy cùng sửa, thay đổi được GỘP thay vì ghi đè.
 (function () {
   const sb = window.privacyClipSupabase;
   if (!sb) return console.error('cloud-sync: chưa khởi tạo Supabase');
 
   const orig = { register: handleRegister, login: handleLogin, save: saveUsersDB, logout: logoutUser, changePw: changeMasterPassword, enter: enterWorkspace };
-  const FIELDS = ['gmail', 'profile', 'stats', 'games', 'streakV3', 'encVault'];
+  const FIELDS = ['gmail', 'profile', 'stats', 'games', 'streakV3', 'encVault', 'kickAt'];
   let sess = null;   // phiên đang đồng bộ: { uid, key, email, pass, pw, name }
   let next = null;   // phiên chờ, bắt đầu khi vào không gian làm việc
   let state = 'local', timer = null, chain = Promise.resolve(), lastTry = 0;
@@ -83,8 +83,48 @@
     if (data && data.session && data.session.user.id === S.uid) return true;
     const r = await sb.auth.signInWithPassword({ email: S.email, password: S.pass });
     if (r.error) { if (isNet(r.error) || r.error.status === 429) throw offErr(); return false; }
+    if (await needCode()) { if (S.noCode) throw offErr('Cần nhập mã 2 bước.'); if (!await passMfa()) { S.noCode = true; throw offErr('Cần nhập mã 2 bước.'); } }
     return true;
   }
+
+  // ---- Xác minh 2 bước (ứng dụng tạo mã 6 số) ----
+  const mfa = () => sb.auth.mfa;
+  async function needCode() { if (!mfa()) return false; const { data } = await mfa().getAuthenticatorAssuranceLevel(); return !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2'; }
+  async function passMfa() {
+    if (!await needCode()) return true;
+    const { data } = await mfa().listFactors(), f = (data && data.totp) || []; if (!f.length) return true;
+    return new Promise(done => {
+      const ask = msg => {
+        openCustomModal({ title: 'Nhập mã 2 bước', body: 'Mở ứng dụng tạo mã trên điện thoại và nhập 6 số của Privex.', extraHtml: `<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="pf-in otp" aria-label="Mã 6 số">${msg ? `<p class="auth-err">${msg}</p>` : ''}`, confirmText: 'Xác nhận', onCancel: () => done(false),
+          onConfirm: async () => { const code = gE('mfa-code').value.trim(); for (const x of f) { const r = await mfa().challengeAndVerify({ factorId: x.id, code }); if (!r.error) return done(true); if (isNet(r.error)) return ask('Không kết nối được máy chủ.'); } ask('Mã không đúng. Mã đổi sau mỗi 30 giây.'); } });
+        const inp = gE('mfa-code'); inp.focus(); inp.onkeydown = ev => { if (ev.key === 'Enter') gE('modal-confirm').click(); };
+      }; ask('');
+    });
+  }
+  window.renderMfa = async function () {
+    const box = gE('mfa-box'); if (!box) return;
+    if (!sess || !mfa()) { box.innerHTML = '<p class="hint">Đăng nhập bằng Gmail và có mạng để dùng.</p>'; return; }
+    const { data, error } = await mfa().listFactors(); if (error) { box.innerHTML = '<p class="hint">Chưa kết nối được máy chủ.</p>'; return; }
+    const on = (data.totp || []);
+    box.innerHTML = on.length ? `<p class="note note-ok">Đang bật trên ${on.length} thiết bị tạo mã.</p><div class="row"><button class="btn" data-h-click="mfaAdd">Thêm thiết bị dự phòng</button><button class="btn" data-h-click="mfaOff">Tắt</button></div>` : '<p class="hint">Nên quét mã bằng hai điện thoại. Mất thiết bị tạo mã mà không có dự phòng thì bạn không đăng nhập được nữa.</p><button class="btn btn-main" data-h-click="mfaAdd">Bật xác minh 2 bước</button>';
+  };
+  H.mfaAdd = async () => {
+    const old = await mfa().listFactors(); for (const f of ((old.data && old.data.all) || []).filter(x => x.status === 'unverified')) await mfa().unenroll({ factorId: f.id });
+    const { data, error } = await mfa().enroll({ factorType: 'totp', friendlyName: 'Privex ' + Date.now().toString(36), issuer: 'Privex' });
+    if (error) return showToast('Chưa bật được: ' + error.message, 'error');
+    const ask = msg => { openCustomModal({ title: 'Quét mã bằng ứng dụng tạo mã', body: 'Mở Google Authenticator hoặc ứng dụng tương tự, quét mã này rồi nhập 6 số hiện ra.', extraHtml: `<img alt="Mã QR để cài xác minh 2 bước" class="mfa-qr" id="mfa-qr"><p class="hint">Không quét được? Nhập tay: <code id="mfa-sec"></code></p><input id="mfa-code" inputmode="numeric" maxlength="6" class="pf-in otp" aria-label="Mã 6 số">${msg ? `<p class="auth-err">${msg}</p>` : ''}`, confirmText: 'Bật', onCancel: () => { mfa().unenroll({ factorId: data.id }); },
+      onConfirm: async () => { const r = await mfa().challengeAndVerify({ factorId: data.id, code: gE('mfa-code').value.trim() }); if (r.error) return ask('Mã không đúng, thử lại.'); showToast('Đã bật xác minh 2 bước.', 'success'); renderMfa(); } });
+      gE('mfa-qr').src = data.totp.qr_code; gE('mfa-sec').textContent = data.totp.secret; };
+    ask('');
+  };
+  H.mfaOff = () => openCustomModal({ title: 'Tắt xác minh 2 bước?', body: 'Tài khoản sẽ chỉ còn mật khẩu bảo vệ.', confirmText: 'Tắt', onConfirm: async () => { if (!await passMfa()) return; const { data } = await mfa().listFactors(); for (const f of data.totp) { const r = await mfa().unenroll({ factorId: f.id }); if (r.error) return showToast('Chưa tắt được: ' + r.error.message, 'error'); } showToast('Đã tắt xác minh 2 bước.', 'info'); renderMfa(); } });
+  // Đăng xuất mọi máy khác: ghi mốc mới lên máy chủ, máy nào thấy mốc lạ thì tự đăng xuất
+  H.logoutOthers = async () => {
+    const S = sess; if (!S) return showToast('Đăng nhập bằng Gmail và có mạng để dùng.', 'warn');
+    const db = getUsersDB(); db[S.key].kickAt = Date.now(); orig.save(db);
+    try { await sb.auth.signOut({ scope: 'others' }); } catch { }
+    showToast(await sync() ? 'Các máy khác sẽ bị đăng xuất trong khoảng 15 giây khi có mạng.' : 'Chưa gửi được, app sẽ tự thử lại khi có mạng.', 'info');
+  };
 
   // ---- Đồng bộ (mỗi lúc một việc) ----
   function lock(fn) { const p = chain.then(fn); chain = p.catch(() => { }); return p; }
@@ -124,6 +164,7 @@
     const pw = currentMasterPassword, meta = getMeta(S.key), base = meta.base || {}, op = await openRow(row.data, [pw, S.oldPw]), theirs = op && op.data;
     if (sess !== S || pw !== currentMasterPassword) return false;
     if (!op) { kick('Mật khẩu đã được đổi trên thiết bị khác. Hãy đăng nhập lại.'); return false; }
+    if ((theirs.kickAt || 0) > (getUsersDB()[S.key].kickAt || 0)) { const d = getUsersDB(); d[S.key].kickAt = theirs.kickAt; orig.save(d); kick('Bạn đã chọn đăng xuất mọi máy khác. Hãy đăng nhập lại.'); return false; }
     const dec = async e => await tryDec(e, pw) || (S.oldPw ? await tryDec(e, S.oldPw) : null);
     const rv = await dec(theirs.encVault), bv = await dec(base.encVault);
     if (sess !== S || pw !== currentMasterPassword) return false;
@@ -141,7 +182,6 @@
     }
     if (canon({ ...(rec.profile || {}), lastLogin: 0 }) !== oldPf) applyProfile();
     refreshOverviewStats(); renderPersonalCard();
-    if (!gE('tab-game').classList.contains('hidden') && !GM.running && gE('gx-stage').classList.contains('hidden')) renderGameHub();
     if (save) await persistVaultToStorage();
     return true;
   }
@@ -174,6 +214,7 @@
     let S, exists = null;
     try {
       authBusy(btn, true, 'Đang tạo tài khoản…'); await chain;
+      if (await pwLeaked(password)) return authErr('reg-err-3', 'Mật khẩu này từng xuất hiện trong các vụ lộ dữ liệu. Hãy chọn mật khẩu khác.');
       const pass = await cloudPass(email, password), { data, error } = await sb.auth.signUp({ email, password: pass });
       // Gmail đã đăng ký (thường do bấm lại lần hai): đúng mật khẩu thì đăng nhập luôn thay vì báo lỗi
       if (error && /already/i.test(error.code + error.message)) exists = (await sb.auth.signInWithPassword({ email, password: pass })).error ? 'wrong' : 'ok';
@@ -184,7 +225,7 @@
     finally { authBusy(btn, false); }
     if (exists) {
       switchAuthMode('login'); gE('login-user').value = email; gE('login-pass').value = exists === 'ok' ? password : '';
-      if (exists === 'wrong') return authErr('login-err', 'Gmail này đã đăng ký trước đó. Hãy nhập mật khẩu đã đặt, hoặc bấm "Quên mật khẩu?".');
+      if (exists === 'wrong') return authErr('login-err', 'Gmail này đã đăng ký trước đó. Hãy nhập mật khẩu đã đặt, hoặc bấm "Quên mật khẩu".');
       await window.handleLogin(e); if (currentUser) showToast('Gmail này đã đăng ký từ trước nên ứng dụng đưa bạn vào tài khoản đó.', 'info');
       return;
     }
@@ -226,6 +267,7 @@
       // Tài khoản cũ chỉ có trên máy này: đưa lên đám mây ở lần đăng nhập đầu
       if (res.error && localOk && !getMeta(key)) res = await sb.auth.signUp({ email, password: pass });
       if (res.error || !res.data.session) { loginFailCount++; if (loginFailCount >= 5) startAuthLockout(); else authErr('login-err', `Sai Gmail hoặc mật khẩu (${loginFailCount}/5 lần).`); return; }
+      if (!await passMfa()) { await sb.auth.signOut({ scope: 'local' }); return authErr('login-err', 'Cần mã 2 bước để đăng nhập.'); }
       const uid = res.data.user.id; let row;
       try { row = await getRow(uid); } catch (err) { if (localOk && isNet(err.raw || err) || err.offline && !err.raw && localOk) return await goOffline(); throw err; }
       db = getUsersDB();
@@ -306,11 +348,13 @@
     if (weakPw(np)) return authErr('fp-err-2', 'Mật khẩu mới cần tối thiểu 8 ký tự và ít nhất 3 trong 4 nhóm (hoa/thường, số, ký tự đặc biệt).');
     try {
       authBusy(btn, true, 'Đang xác minh…');
+      if (await pwLeaked(np)) return authErr('fp-err-2', 'Mật khẩu này từng xuất hiện trong các vụ lộ dữ liệu. Hãy chọn mật khẩu khác.');
       if (!FP.verified) {
         const { error } = await sb.auth.verifyOtp({ email, token, type: 'recovery' });
         if (error) throw error;
         FP.verified = true;
       }
+      if (!await passMfa()) throw new Error('Cần mã 2 bước để đặt lại mật khẩu.');
       const upd = await sb.auth.updateUser({ password: await cloudPass(email, np) });
       if (upd.error) throw upd.error;
       const uid = upd.data.user.id;
@@ -332,6 +376,7 @@
     const op = gE('settings-old-pass').value, np = gE('settings-new-pass').value, S = sess;
     if (currentUser !== 'demo' && !S && getMeta(currentUser)) return showToast('Cần có mạng để đổi mật khẩu tài khoản đồng bộ.', 'warn');
     if (!S || op !== currentMasterPassword || weakPw(np) || np === op) return orig.changePw();
+    if (await pwLeaked(np)) return showToast('Mật khẩu này từng xuất hiện trong các vụ lộ dữ liệu. Hãy chọn mật khẩu khác.', 'error');
     try {
       await lock(async () => {
         if (!await doSync(S)) throw new Error('chưa đồng bộ được với máy chủ.');
@@ -390,12 +435,12 @@
   ['focus', 'online'].forEach(t => window.addEventListener(t, wake));
 
   // ---- Giao diện ----
-  const LABEL = { local: ['📱', 'Chỉ trên máy này'], syncing: ['🔄', 'Đang đồng bộ…'], synced: ['☁️', 'Đã đồng bộ'], offline: ['⚠️', 'Chờ kết nối'] };
+  const LABEL = { local: 'Chỉ trên máy này', syncing: 'Đang đồng bộ', synced: 'Đã đồng bộ', offline: 'Chờ kết nối' };
   const pill = document.createElement('button');
-  pill.type = 'button'; pill.id = 'cloud-pill'; pill.className = 'inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-white/[0.04] text-slate-200 border hairline';
-  pill.onclick = () => { if (sess) sync(true); else showToast(currentUser === 'demo' ? 'Tài khoản Demo không đồng bộ.' : 'Hãy đăng xuất rồi đăng nhập lại bằng Gmail để đồng bộ.', 'info'); };
+  pill.type = 'button'; pill.id = 'cloud-pill'; pill.className = 'sync';
+  pill.onclick = () => { if (sess) sync(true); else showToast(currentUser === 'demo' ? 'Đang dùng thử nên không đồng bộ. Tạo tài khoản để dùng trên nhiều máy.' : 'Hãy đăng xuất rồi đăng nhập lại bằng Gmail để đồng bộ.', 'info'); };
   gE('app-user-badge').after(pill);
-  function renderPill() { const [ic, tx] = LABEL[state]; pill.innerHTML = `<span>${ic}</span><span>${tx}</span>`; pill.title = 'Bấm để đồng bộ ngay'; }
+  function renderPill() { pill.dataset.s = state; pill.innerHTML = `<i></i><span>${LABEL[state]}</span>`; pill.title = 'Bấm để đồng bộ ngay'; }
   renderPill();
   document.querySelector('label[for="login-user"]').textContent = 'Gmail';
   gE('login-user').placeholder = 'tenban@gmail.com';
