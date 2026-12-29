@@ -35,12 +35,27 @@ const PXD = (() => {
     catch (e) { note = why(e); return false; }
     const x = vaultHidden.find(z => z.id === d.id); if (x) { x.up = true; await persistVaultToStorage(); } return true;
   }
+  const sentAll = () => vaultHidden.filter(x => x.kind === 'sent').sort((a, b) => b.ts - a.ts);
+  async function thumbAdd(id, b) { const { key, data } = await seal(await b.arrayBuffer()); await lput(id, data); return key; }
+  async function pushThumb(e) {
+    const u = await uid(), data = await lget(e.th).catch(() => null); if (!u || !data) return false;
+    try { const { error } = await sb().storage.from(BUCKET).upload(u + '/' + e.th, new Blob([data], { type: 'application/octet-stream' }), { upsert: true, contentType: 'application/octet-stream' }); if (error) throw error; }
+    catch (x) { note = why(x); return false; }
+    const z = vaultHidden.find(q => q.id === e.id); if (z) { z.thUp = true; await persistVaultToStorage(); } return true;
+  }
+  async function dropSent(id) {
+    const e = vaultHidden.find(x => x.id === id); if (!e) return;
+    vaultHidden = vaultHidden.filter(x => x.id !== id);
+    if (e.th) { vaultHidden.push({ id: 'del-' + e.th, kind: 'doc-del', doc: e.th }); await ldel(e.th).catch(() => { }); }
+    await persistVaultToStorage(); sync();
+  }
   async function sync() {
     if (busy || !acct() || !sb() || !navigator.onLine) return; busy = true;
     try {
       const u = await uid(); if (!u) return;
       for (const q of vaultHidden.filter(x => x.kind === 'doc-del')) { const { error } = await sb().storage.from(BUCKET).remove([u + '/' + q.doc]); if (!error) { vaultHidden = vaultHidden.filter(x => x.id !== q.id); await persistVaultToStorage(); } }
       let failed = false; for (const d of docs().filter(d => !d.up)) if (!await push(d)) failed = true;
+      for (const e of sentAll().filter(e => e.th && !e.thUp)) if (!await pushThumb(e)) failed = true;
       if (!failed) note = '';
     } finally { busy = false; }
   }
@@ -66,11 +81,12 @@ const PXD = (() => {
     await ldel(id).catch(() => { }); await persistVaultToStorage(); sync();
   }
   async function wipeAll() { // khi xóa tài khoản
-    const u = await uid(), had = docs().length || vaultHidden.some(x => x.kind === 'doc-del');
+    const u = await uid(), had = docs().length || sentAll().some(x => x.th) || vaultHidden.some(x => x.kind === 'doc-del');
     try {
       if (u) { const { data, error } = await sb().storage.from(BUCKET).list(u, { limit: 1000 }); if (error) throw error; if (data && data.length) { const r = await sb().storage.from(BUCKET).remove(data.map(f => u + '/' + f.name)); if (r.error) throw r.error; } }
     } catch (e) { if (had) throw new Error('Chưa xóa được giấy tờ trên máy chủ. Thử lại khi có mạng.'); }
     for (const d of docs()) await ldel(d.id).catch(() => { });
+    for (const e of sentAll()) if (e.th) await ldel(e.th).catch(() => { });
   }
 
   // ---- đọc giấy tờ để điền sẵn ----
@@ -116,10 +132,11 @@ const PXD = (() => {
     openCustomModal({ title: 'Cất giấy tờ vào két', body: 'App đọc được thế nào thì điền sẵn như vậy. Sửa lại nếu sai.', extraHtml: form(info), confirmText: 'Cất vào két', onConfirm: async () => {
       try { const d = await add(file, readForm()); showToast('Đã cất vào két.', 'success'); cur = d.id; render(); } catch (e) { console.error(e); showToast('Chưa cất được: ' + e.message, 'error'); } } });
   }
-  async function keepCurrent() { // lưu bản gốc đang mở vào két
+  async function keepCurrent(type) { // lưu bản gốc đang mở vào két
     if (!acct()) return ''; const s = S(), meta = s.meta || {};
     const b = await PCF.blobOf(s.sourceCanvas, .92), lines = s.words && s.words.lines;
     const info = lines ? guess(lines.map(String)) : { type: 'Giấy tờ khác', number: '', expiry: '' };
+    if (type && TYPES.includes(type)) info.type = type;
     info.title = info.type !== 'Giấy tờ khác' ? info.type : String(meta.name || 'Giấy tờ').replace(/\.[^.]+$/, '');
     const d = await add(new File([b], (info.title || 'giay-to') + '.jpg', { type: 'image/jpeg' }), info); meta.docId = d.id; s.meta = meta; return d.id;
   }
@@ -130,17 +147,44 @@ const PXD = (() => {
   const expiring = () => docs().filter(d => { const n = left(d); return n !== null && n <= 60; });
   const day = t => new Date(t).toLocaleDateString('vi-VN');
 
-  // ---- màn hình ----
-  function free() { if (url) URL.revokeObjectURL(url); url = null; }
+  // ---- màn hình: mỗi kiểu giấy tờ một ô, trong ô có người nhận ----
+  let urls = [];
+  function free() { if (url) URL.revokeObjectURL(url); url = null; urls.forEach(u => URL.revokeObjectURL(u)); urls = []; }
+  const typeOf = e => e.type || (docs().find(d => d.id === e.docId) || {}).type || 'Giấy tờ khác';
+  const openText = e => e.open && e.open.length ? 'Để hở: ' + esc(e.open.join(', ')) : 'Không để hở mục nào';
+  const recip = e => `<li data-find="${esc(PCF.plain(e.to + ' ' + (e.dest || '')))}">
+      ${e.th ? `<button type="button" class="r-img" data-d="zoom" data-th="${esc(e.id)}" aria-label="Xem bản đã gửi cho ${esc(e.to)}"></button>` : '<span class="r-img none">Không có ảnh</span>'}
+      <div class="r-info"><b>${esc(e.to)}</b><small>${day(e.ts)}${e.dest ? ', ' + esc(e.dest) : ''}</small><small class="${e.open && e.open.length ? 'r-open' : ''}">${openText(e)}</small><small>Mã dấu ${esc(e.code)}</small>
+      <div class="r-act"><label class="check"><input type="checkbox" data-d="asked" data-id="${esc(e.id)}" ${e.asked ? 'checked' : ''}><span>${e.asked ? 'Đã nhờ xóa ' + day(e.asked) : 'Đã nhờ xóa'}</span></label><button type="button" class="link" data-d="forget" data-id="${esc(e.id)}">Xóa</button></div></div></li>`;
+  function boxes() {
+    const d = acct() ? docs() : [], s = sentAll(), kinds = TYPES.filter(t => d.some(x => x.type === t) || s.some(e => typeOf(e) === t));
+    if (!kinds.length) return '<p class="hint empty">Chưa có gì. Tải giấy tờ lên, hoặc che một ảnh rồi bấm "Gửi cho người cụ thể".</p>';
+    return `<div class="kinds">${kinds.map(t => {
+      const mine = d.filter(x => x.type === t), got = s.filter(e => typeOf(e) === t);
+      return `<section class="panel kind"><header><h3>${esc(t)}</h3><small>${got.length ? got.length + ' người đã nhận' : 'Chưa gửi ai'}</small></header>
+        ${mine.length ? `<h4>Bản gốc đã cất</h4><ul class="dlist">${mine.map(x => `<li><button type="button" data-d="open" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>Mở, sửa hoặc gửi cho người mới${x.up ? '' : '. Chưa lên máy chủ'}</small></button>${badge(x)}</li>`).join('')}</ul>` : ''}
+        ${got.length ? `<h4>Người nhận</h4><ul class="recips">${got.map(recip).join('')}</ul>` : ''}</section>`;
+    }).join('')}</div>`;
+  }
+  async function thumbs(box) {
+    for (const b of box.querySelectorAll('[data-th]')) {
+      const e = vaultHidden.find(x => x.id === b.dataset.th); if (!e) continue;
+      try {
+        const u = URL.createObjectURL(new Blob([await bytes({ id: e.th, key: e.thk, up: e.thUp })], { type: 'image/jpeg' }));
+        if (!b.isConnected) { URL.revokeObjectURL(u); return; }
+        urls.push(u); const i = new Image(); i.alt = ''; i.src = u; b.replaceChildren(i);
+      } catch { b.textContent = 'Chưa tải được'; }
+    }
+  }
   function render() {
     const box = gE('docs-box'); if (!box) return;
-    if (!acct()) { free(); box.innerHTML = '<div class="panel form"><h2>Giấy tờ của bạn</h2><p class="hint">Tạo tài khoản để cất ảnh giấy tờ. File được mã hóa bằng két của bạn nên cần có mật khẩu.</p></div>'; return; }
-    const d = cur && docs().find(x => x.id === cur); if (d) return page(box, d);
-    cur = null; free(); const l = docs();
-    box.innerHTML = `<div class="panel form"><div class="between"><h2>Giấy tờ của bạn</h2><div class="row"><label class="btn btn-main btn-sm">Tải giấy tờ lên<input type="file" id="d-file" accept="image/png,image/jpeg,image/webp,image/bmp,application/pdf" hidden></label><button type="button" class="btn btn-sm" data-d="cam">Chụp kín</button></div></div>
-      ${note ? `<p class="note note-warn">${esc(note)}</p>` : ''}
-      ${l.length ? `<ul class="docs">${l.map(x => `<li><button type="button" data-d="open" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(x.type)}. Đã gửi ${sends(x.id).length} lần.${x.up ? '' : ' Chưa lên máy chủ.'}</small></button>${badge(x)}</li>`).join('')}</ul>` : '<p class="hint empty">Chưa có giấy tờ nào. Tải ảnh hoặc PDF lên, app mã hóa rồi cất, và nhớ giúp bạn đã gửi nó cho ai.</p>'}</div>`;
-    bind(box);
+    const d = acct() && cur && docs().find(x => x.id === cur); if (d) return page(box, d);
+    cur = null; free();
+    const head = acct()
+      ? '<div class="between"><h2>Giấy tờ của bạn</h2><div class="row"><label class="btn btn-main btn-sm">Tải giấy tờ lên<input type="file" id="d-file" accept="image/png,image/jpeg,image/webp,image/bmp,application/pdf" hidden></label><button type="button" class="btn btn-sm" data-d="cam">Chụp kín</button></div></div>'
+      : '<h2>Giấy tờ của bạn</h2><p class="hint">Đang dùng thử: không cất được giấy tờ, danh sách người nhận sẽ mất khi tải lại trang. Tạo tài khoản để lưu.</p>';
+    box.innerHTML = `<div class="panel form">${head}${note ? `<p class="note note-warn">${esc(note)}</p>` : ''}${sentAll().length ? '<input type="search" id="k-find" class="pf-in" placeholder="Tìm theo tên người nhận" aria-label="Tìm theo tên người nhận">' : ''}</div>${boxes()}`;
+    bind(box); thumbs(box);
   }
   function page(box, d) {
     free(); const h = sends(d.id);
@@ -156,13 +200,19 @@ const PXD = (() => {
   async function sendNew(d, pageNo) {
     showToast('Đang mở giấy tờ để che.', 'info'); const b = await blob(d), c = await pageCanvas(b, d.mime, pageNo);
     if (c.pages > 1 && !pageNo) return openCustomModal({ title: 'Gửi trang nào?', body: `PDF này có ${c.pages} trang. Mỗi lần gửi một trang.`, extraHtml: `<input id="d-page" type="number" class="pf-in" min="1" max="${c.pages}" value="1" aria-label="Số trang">`, confirmText: 'Mở trang này', onConfirm: () => sendNew(d, Math.max(1, +gE('d-page').value || 1)) });
-    await PXT.takeCanvas(c, { origin: 'vault', name: d.title, docId: d.id });
+    await PXT.takeCanvas(c, { origin: 'vault', name: d.title, docId: d.id }); PXG.open();
   }
   function bind(box) {
+    box.oninput = e => {
+      if (e.target.id !== 'k-find') return; const q = PCF.plain(e.target.value.trim());
+      box.querySelectorAll('.kind').forEach(k => { let n = 0; k.querySelectorAll('.recips li').forEach(li => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) n++; }); k.hidden = !!q && !n; });
+    };
     box.onclick = async e => {
       const b = e.target.closest('button[data-d]'); if (!b) return; const a = b.dataset.d, d = docs().find(x => x.id === cur);
       try {
         if (a === 'open') { cur = b.dataset.id; render(); window.scrollTo(0, 0); } else if (a === 'back') { cur = null; render(); } else if (a === 'cam') PXT.camOpen(async c => upload(new File([await PCF.blobOf(c, .92)], 'Ảnh chụp kín.jpg', { type: 'image/jpeg' })));
+        else if (a === 'zoom') { const i = b.querySelector('img'); if (i) zoomImage(i.src); }
+        else if (a === 'forget') openCustomModal({ title: 'Xóa người nhận này khỏi danh sách?', body: 'Sau khi xóa, app không còn tra được ảnh bị lộ là từ bản này.', confirmText: 'Xóa', onConfirm: async () => { await dropSent(b.dataset.id); render(); } });
         else if (!d) return;
         else if (a === 'send') await sendNew(d);
         else if (a === 'save') PCF.save(await blob(d), d.name);
@@ -183,7 +233,7 @@ const PXD = (() => {
     setTimeout(() => { if (warned || !acct()) return; const x = expiring(); sync(); if (!x.length) return; warned = true; const n = left(x[0]); showToast(`${x[0].title} ${n < 0 ? 'đã hết hạn' : 'còn ' + n + ' ngày là hết hạn'}.${x.length > 1 ? ` Còn ${x.length - 1} giấy tờ khác cũng sắp hết hạn.` : ''} Xem ở Két.`, 'warn'); }, 2500);
   });
   addEventListener('online', sync);
-  return { docs, sends, add, remove, keepCurrent, upload, render, show, sync, wipeAll, expiring, left, guess, TYPES, pageCanvas, bytes, get open() { return cur; } };
+  return { docs, sends, sentAll, thumbAdd, dropSent, add, remove, keepCurrent, upload, render, show, sync, wipeAll, expiring, left, guess, TYPES, pageCanvas, bytes, get open() { return cur; } };
 })();
 window.PXD = PXD;
 { const orig = window.renderVaultList; if (orig) window.renderVaultList = () => { orig(); const t = gE('tab-vault'); if (t && !t.classList.contains('hidden')) PXD.render(); }; }

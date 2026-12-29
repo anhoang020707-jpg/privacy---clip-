@@ -100,7 +100,7 @@ Object.assign(H, {
   docUp(e) { const f = this.files[0], ev = { target: this }; if (f && f.size > 40 * 1048576) return showToast('File quá lớn (tối đa 40 MB).', 'error'); handleDocumentFileUpload(ev); }, textIn() { analyzeTextRealtime(); }, nerT() { nerToggle(); }, textCopy() { copySanitizedText(); }, textRewrite() { generateSafeRewrite(); }, relayCopy() { copyForAiSafeRelay(); },
   scamIn() { PCF.renderScam(this.value); }, scamSample(e, a) { gE('scam-in').value = PCF.SCAM_SAMPLES[a[0]][1]; PCF.renderScam(gE('scam-in').value); }, urlIn() { cleanTrackingUrl(); }, urlCopy() { copyCleanedUrl(); },
   vaultAdd(e) { addVaultItem(e); }, rulesAll() { toggleAllPiiRules(true); }, traceUp() { const f = this.files[0]; this.value = ''; if (f) PCF.traceFile(f); },
-  async delSent(e, a) { vaultHidden = vaultHidden.filter(x => x.id !== a[0]); await persistVaultToStorage(); PCF.renderSent(); },
+  async delSent(e, a) { await PXD.dropSent(a[0]); PCF.renderSent(); },
   changePw() { if (currentUser === 'demo') return showToast('Dùng thử không có mật khẩu. Tạo tài khoản để đặt mật khẩu riêng.', 'info'); changeMasterPassword(); }, changeGmailB() { changeGmail(); }, delAcc() { deleteMyAccount(); }, backup() { exportEncryptedBackup(); }, restore(e) { importEncryptedBackup(e); },
   wipeClose() { toggleWipeOnClose(this.checked); }, autoPurge() { if (currentUser === 'demo') { this.value = '0'; return showToast('Dùng thử không có mật khẩu nên không khóa. Tạo tài khoản để dùng.', 'info'); } updateAutoPurgePolicy(this.value); }, purgeRam() { purgeStudioMemoryNow(); resetStart(); }, histClear() { clearHistoryDB(); }, audit() { auditLocalPrivacyStorage(); }
 });

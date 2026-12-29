@@ -86,7 +86,7 @@ const PXH = (() => {
 
   // ---------- 3. Biết hết tính năng ----------
   const FEAT = [
-    [/gui .{0,20}(nhieu|hai|ba) (noi|nguoi|cho)|nhieu noi|moi nguoi (mot )?ban|noi (gui )?khac/, 'Mở ảnh, che xong bấm Tải ảnh. Ở bảng xem lại, chọn một hay nhiều nơi gửi (hoặc Nơi khác), điền tên người nhận. Mỗi người được một bản riêng có dấu ẩn.', 'studio'],
+    [/gui .{0,20}(nhieu|hai|ba) (noi|nguoi|cho)|nhieu noi|moi nguoi (mot )?ban|noi (gui )?khac/, 'Mở ảnh và che xong, bấm Gửi cho người cụ thể. Gõ số người và tên từng người, mỗi người một khối: tự khoanh chỗ che, chọn kiểu che và chữ watermark riêng. Tải xong, tên người nhận nằm trong Két theo từng kiểu giấy tờ.', 'studio'],
     [/(tai|cat|luu|them|up).{0,14}(giay to|cccd|bang lai|ho chieu|hop dong|pdf)|giay to.{0,20}(o dau|the nao|lam sao)/, 'Vào Két, bấm Tải giấy tờ lên (ảnh hoặc PDF) hoặc Chụp kín. App đoán loại, số, ngày hết hạn, rồi mã hóa trên máy trước khi gửi lên.', 'vault'],
     [/lich su gui|da nho xoa|nho (ho|nguoi ta) xoa/, 'Vào Két, mở giấy tờ. Mục Đã gửi cho ai ghi tên, ngày, để hở gì, mã dấu, và có ô Đã nhờ xóa.', 'vault'],
     [/so mat khau|(luu|nho|cat) mat khau/, 'Vào mục Mật khẩu, phần Sổ mật khẩu. Ghi nơi dùng, tên tài khoản, mật khẩu. Sổ mã hóa trong két, luôn được che.', 'pass'],
