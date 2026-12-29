@@ -475,7 +475,7 @@
 <div class="panel form"><h2>Thiết bị đang đăng nhập</h2><p class="hint">Mất điện thoại hoặc quên đăng xuất ở máy lạ? Bấm nút này để mọi máy khác phải đăng nhập lại.</p><div><button class="btn" data-h-click="logoutOthers">Đăng xuất mọi máy khác</button></div></div>
 <div class="panel form"><h2>Dấu vết trên máy này</h2>
   <label class="check"><input id="privacy-wipe-on-close" type="checkbox" data-h-change="wipeClose" checked /><span>Tự xóa lịch sử khi đóng tab hoặc đăng xuất (nên bật). Nếu tắt, lịch sử được giữ trên máy và mã hóa bằng khóa trong két.</span></label>
-  <label class="rng">Tự khóa khi không dùng<select id="privacy-autopurge-min" data-h-change="autoPurge" class="pf-in"><option value="0">Không khóa</option><option value="5">Sau 5 phút</option><option value="15" selected>Sau 15 phút</option><option value="30">Sau 30 phút</option></select></label>
+  <label class="rng">Tự khóa khi không dùng<select id="privacy-autopurge-min" data-h-change="autoPurge" class="pf-in"><option value="0" selected>Không khóa</option><option value="5">Sau 5 phút</option><option value="15">Sau 15 phút</option><option value="30">Sau 30 phút</option></select></label>
   <div class="row"><button class="btn btn-sm" data-h-click="purgeRam">Xóa ảnh đang mở</button><button class="btn btn-sm" data-h-click="histClear">Xóa lịch sử</button><button class="btn btn-sm btn-bad" data-h-click="wipe">Xóa khẩn cấp (Alt+X)</button></div>
   <details class="fold"><summary>Xem những gì đang lưu trên máy</summary><div id="privacy-storage-audit"></div><button class="link" data-h-click="audit">Làm mới</button></details></div>
 <div class="panel form"><h2>Gmail khôi phục</h2><p class="hint">Hiện tại: <b id="settings-gmail-cur"></b></p><div class="grid2"><input id="settings-gmail-new" type="email" placeholder="Gmail mới" class="pf-in" /><input id="settings-gmail-pass" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" class="pf-in" /></div><div><button class="btn" data-h-click="changeGmailB">Đổi Gmail</button></div></div>
@@ -500,16 +500,16 @@
   </section>
 </div>
 <div id="pwa-status" role="status"><div class="pwa-copy"><strong id="pwa-title"></strong><small id="pwa-message"></small></div><button id="pwa-install" class="btn btn-sm btn-main" type="button" hidden>Cài đặt</button><button id="pwa-dismiss" class="icon-b" type="button" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<script src="./engine.js?v=8"></script>
-<script src="./cloud-sync.js?v=8"></script>
-<script src="./features.js?v=8"></script>
-<script src="./read.js?v=8"></script>
-<script src="./scam.js?v=8"></script>
-<script src="./brand.js?v=8"></script>
-<script src="./ui.js?v=8"></script>
-<script src="./more.js?v=8"></script>
-<script src="./tools.js?v=8"></script>
-<script src="./muc.js?v=8"></script>
-<script src="./pwa.js?v=8"></script>
+<script src="./engine.js?v=9"></script>
+<script src="./cloud-sync.js?v=9"></script>
+<script src="./features.js?v=9"></script>
+<script src="./read.js?v=9"></script>
+<script src="./scam.js?v=9"></script>
+<script src="./brand.js?v=9"></script>
+<script src="./ui.js?v=9"></script>
+<script src="./more.js?v=9"></script>
+<script src="./tools.js?v=9"></script>
+<script src="./muc.js?v=9"></script>
+<script src="./pwa.js?v=9"></script>
 </body>
 </html>

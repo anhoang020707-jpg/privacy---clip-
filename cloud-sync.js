@@ -245,7 +245,7 @@
   window.handleLogin = async function (e) {
     e.preventDefault(); if (lockoutTimer) return;
     const input = gE('login-user').value.trim().toLowerCase(), password = gE('login-pass').value, btn = gE('login-btn');
-    if (input === 'demo') return orig.login(e);
+    if (input === 'demo') return orig.login(e); // chỉ hiện lời nhắc, không đăng nhập
     authErr('login-err', '');
     let db = getUsersDB();
     const email = input.includes('@') ? normGmail(input) : normGmail((db[input] || {}).gmail);

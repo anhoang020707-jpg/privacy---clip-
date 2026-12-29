@@ -48,6 +48,20 @@ async function takeImage(file, origin) {
 }
 document.addEventListener('pc:regions', lensUi); document.addEventListener('pc:purpose', purposeUi);
 window.openImageFileDirectlyInStudio = f => { if (curTab === 'scam' && document.body.dataset.view === 'app') return PXM.shot(f); return takeImage(f, 'paste-drop'); };
+// ---- Khách dùng thử: hỏi tên để gọi, không bắt buộc, chỉ lưu trên máy này ----
+function askGuestName() {
+  if (currentUser !== 'demo') return;
+  const p = getProfile('demo'), cur = p.display === 'Khách' ? '' : p.display;
+  const save = v => { const db = getUsersDB(); if (!db.demo) return; const n = v.replace(/\s+/g, ' ').trim().slice(0, 30); db.demo.profile = Object.assign(getProfile('demo'), { asked: 1 }, n ? { display: n } : {}); saveUsersDB(db); applyProfile(); return n; };
+  openCustomModal({
+    title: 'Mực gọi bạn là gì?', body: 'Gõ tên hoặc biệt danh cũng được. Tên chỉ lưu trên máy này.',
+    extraHtml: `<input id="guest-name" class="pf-in" type="text" maxlength="30" autocomplete="nickname" aria-label="Tên của bạn" placeholder="Ví dụ: Lan" value="${escapeHtml(cur)}" data-h-keydown="guestKey" />`,
+    confirmText: cur ? 'Lưu tên' : 'Vào dùng', cancelText: cur ? 'Thôi' : 'Bỏ qua',
+    onConfirm() { const n = save(gE('guest-name').value); if (n) showToast(`Chào ${n}! Chọn một tấm ảnh để bắt đầu nhé.`, 'success'); },
+    onCancel() { save(''); }
+  });
+  setTimeout(() => { const i = gE('guest-name'); if (i) i.focus(); }, 60);
+}
 function resetStart() { PCF.st.user = false; setStep('start'); gE('studio-file-input').value = ''; }
 
 // ---- Hàm cho các nút trong khung mới ----
@@ -60,7 +74,8 @@ Object.assign(H, {
   nav(e, a) { navigateTo(a[0]); },
   auth(e, a) { navigateTo('auth', a[0]); },
   authMode(e, a) { switchAuthMode(a[0]); },
-  tryNow() { if (currentUser) { navigateTo('app'); return; } loginDemoAccount(); },
+  async tryNow() { if (currentUser) { navigateTo('app'); return; } await loginDemoAccount(); if (!getProfile('demo').asked) askGuestName(); },
+  guestName() { askGuestName(); }, guestKey(e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); gE('modal-confirm').click(); } },
   demoInk() { DEMO.auto = false; const k = this.dataset.k; DEMO.on.has(k) ? DEMO.on.delete(k) : DEMO.on.add(k); demoPaint(); },
   demoAll() { DEMO.auto = false; const full = DEMO.on.size === 4; DEMO.on = new Set(full ? [] : DEMO.order); demoPaint(); },
   area(e, a) { switchAppTab(lastTab[a[0]] || AREAS[a[0]].tabs[0][0]); },
@@ -86,8 +101,8 @@ Object.assign(H, {
   scamIn() { PCF.renderScam(this.value); }, scamSample(e, a) { gE('scam-in').value = PCF.SCAM_SAMPLES[a[0]][1]; PCF.renderScam(gE('scam-in').value); }, urlIn() { cleanTrackingUrl(); }, urlCopy() { copyCleanedUrl(); },
   vaultAdd(e) { addVaultItem(e); }, rulesAll() { toggleAllPiiRules(true); }, traceUp() { const f = this.files[0]; this.value = ''; if (f) PCF.traceFile(f); },
   async delSent(e, a) { vaultHidden = vaultHidden.filter(x => x.id !== a[0]); await persistVaultToStorage(); PCF.renderSent(); },
-  changePw() { changeMasterPassword(); }, changeGmailB() { changeGmail(); }, delAcc() { deleteMyAccount(); }, backup() { exportEncryptedBackup(); }, restore(e) { importEncryptedBackup(e); },
-  wipeClose() { toggleWipeOnClose(this.checked); }, autoPurge() { updateAutoPurgePolicy(this.value); }, purgeRam() { purgeStudioMemoryNow(); resetStart(); }, histClear() { clearHistoryDB(); }, audit() { auditLocalPrivacyStorage(); }
+  changePw() { if (currentUser === 'demo') return showToast('Dùng thử không có mật khẩu. Tạo tài khoản để đặt mật khẩu riêng.', 'info'); changeMasterPassword(); }, changeGmailB() { changeGmail(); }, delAcc() { deleteMyAccount(); }, backup() { exportEncryptedBackup(); }, restore(e) { importEncryptedBackup(e); },
+  wipeClose() { toggleWipeOnClose(this.checked); }, autoPurge() { if (currentUser === 'demo') { this.value = '0'; return showToast('Dùng thử không có mật khẩu nên không khóa. Tạo tài khoản để dùng.', 'info'); } updateAutoPurgePolicy(this.value); }, purgeRam() { purgeStudioMemoryNow(); resetStart(); }, histClear() { clearHistoryDB(); }, audit() { auditLocalPrivacyStorage(); }
 });
 
 // ---- Khởi động ----

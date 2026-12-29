@@ -594,7 +594,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
       if (!username || !password) { authErr('login-err', 'Vui lòng nhập tên đăng nhập và mật khẩu.'); return; }
       try {
         authBusy(btn, true, 'Đang kiểm tra…');
-        if (username === 'demo' && (password === 'demo123' || password === 'demo')) { await loginDemoAccount(); return; }
+        if (username === 'demo') { authErr('login-err', 'Dùng thử không cần mật khẩu. Về trang chủ rồi bấm Che ảnh ngay.'); return; }
         const db = getUsersDB(), user = db[username];
         if (!user || !await passMatches(password, username, user.passHash)) { loginFailCount++; if (loginFailCount >= 5) startAuthLockout(); else authErr('login-err', `Sai tên đăng nhập hoặc mật khẩu (${loginFailCount}/5 lần).`); return; }
         loginFailCount = 0; if (gE('login-remember').checked) localStorage.setItem('pclip_last_user', username); else localStorage.removeItem('pclip_last_user');
@@ -694,7 +694,7 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
       const wf = gE('wm-font'), ws = gE('wm-size'), wc = gE('wm-color'), wo = gE('wm-opacity');
       if (wf) wf.value = S.watermark.font || 'Inter'; if (ws) ws.value = S.watermark.size || 32;
       if (wc) wc.value = S.watermark.color || '#ffffff'; if (wo) wo.value = S.watermark.opacity || 24;
-      const b = gE('app-user-badge'); if (b) b.innerHTML = `${avatarHTML(p.avatar, p.display, 18)}<span>${escapeHtml(p.display)}</span>`;
+      const b = gE('app-user-badge'); document.body.dataset.guest = currentUser === 'demo' ? 1 : 0; if (b) b.innerHTML = currentUser === 'demo' ? `<button type="button" class="who-b${p.display === 'Khách' ? ' g-0' : ''}" data-h-click="guestName" aria-label="${escapeHtml(p.display)}, đang dùng thử. Bấm để đổi tên">${avatarHTML(p.avatar, p.display, 18)}<span class="g-n">${escapeHtml(p.display)} <small>dùng thử</small></span><span class="g-s">${escapeHtml(p.display.split(' ').pop())}</span></button>` : `${avatarHTML(p.avatar, p.display, 18)}<span>${escapeHtml(p.display)}</span>`;
       renderPersonalCard(); renderSettingsProfile(); try { renderRegionsList(); } catch { }
     }
     function openPackFor(packId) {
@@ -715,7 +715,7 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
     }
     function renderSettingsProfile() {
       const box = gE('settings-profile'); if (!box || !currentUser) return; const p = getProfile(currentUser), fd = t => t ? new Date(t).toLocaleString('vi-VN') : '—';
-      box.innerHTML = `<div class="between"><h2>Hồ sơ</h2><div class="row"><button data-h-click="pfReset" class="btn btn-sm">Hoàn tác</button><button data-h-click="pfSave" class="btn btn-sm btn-main">Lưu</button></div></div><p class="hint">Tên đăng nhập: ${escapeHtml(currentUser)}. Tạo ngày ${new Date(p.created || Date.now()).toLocaleDateString('vi-VN')}.</p><div class="two">${pfA('set')}${pfB('set')}</div>`;
+      box.innerHTML = `<div class="between"><h2>Hồ sơ</h2><div class="row"><button data-h-click="pfReset" class="btn btn-sm">Hoàn tác</button><button data-h-click="pfSave" class="btn btn-sm btn-main">Lưu</button></div></div><p class="hint">${currentUser === 'demo' ? 'Bạn đang dùng thử. Tên này chỉ lưu trên máy này.' : `Tên đăng nhập: ${escapeHtml(currentUser)}. Tạo ngày ${new Date(p.created || Date.now()).toLocaleDateString('vi-VN')}.`}</p><div class="two">${pfA('set')}${pfB('set')}</div>`;
       pfInit('set', p);
     }
     function resetProfileForm() { pfInit('set', getProfile(currentUser)); applyAccent(getProfile(currentUser).accent); showToast('Đã hoàn tác các thay đổi chưa lưu.', 'info'); }
@@ -726,6 +726,7 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
     }
 
         function logoutUser() {
+      document.getElementById('quick-lock-overlay').classList.add('hidden');
       applyAccent('indigo');
       currentUser = null;
       currentMasterPassword = '';
@@ -741,13 +742,14 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
     }
 
     function lockScreenNow() {
+      if (!currentUser || currentUser === 'demo') return; // chưa đăng nhập hoặc đang dùng thử: không có mật khẩu để mở nên không khóa
       document.getElementById('unlock-pass-input').value = '';
       document.getElementById('quick-lock-overlay').classList.remove('hidden');
     }
 
     function unlockScreen() {
       const val = document.getElementById('unlock-pass-input').value;
-      if (val === currentMasterPassword || (currentUser === 'demo' && val === 'demo123')) {
+      if (!currentUser || currentUser === 'demo' || val === currentMasterPassword) {
         document.getElementById('quick-lock-overlay').classList.add('hidden');
         showToast('Đã mở khóa màn hình.', 'success');
       } else {
@@ -4716,7 +4718,7 @@ const gE = id => document.getElementById(id);
 
     // Local privacy center: inactivity purge, local storage audit and tab-close wipe.
     let _privacyIdleTimer = null;
-    let _privacyAutoPurgeMinutes = Number(localStorage.getItem('pclip_autopurge_min') || 15);
+    let _privacyAutoPurgeMinutes = Number(localStorage.getItem('pclip_autopurge_min') || 0);
     function purgeStudioMemoryNow(silent = false) {
       try {
         if (typeof studioState !== 'undefined') {
@@ -4749,9 +4751,9 @@ const gE = id => document.getElementById(id);
       clearTimeout(_privacyIdleTimer);
       if (!_privacyAutoPurgeMinutes) return;
       _privacyIdleTimer = setTimeout(() => {
-        purgeStudioMemoryNow(true);
-        if (currentUser) lockScreenNow();
-        if (typeof showToast === 'function') showToast('Phiên không hoạt động: dữ liệu tạm đã được xóa và màn hình khóa.', 'warn');
+        if (!currentUser || currentUser === 'demo') return;
+        lockScreenNow(); // giữ nguyên ảnh đang làm dở
+        showToast('Màn hình đã khóa vì một lúc không dùng.', 'info');
       }, _privacyAutoPurgeMinutes * 60 * 1000);
     }
     function updateAutoPurgePolicy(value) {

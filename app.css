@@ -455,3 +455,5 @@ body:not([data-view=landing]){background:linear-gradient(180deg,#EAF5F9,#F3F9FB 
 .easy .call-out .big{font-size:2.1rem}
 @media (prefers-reduced-motion:reduce){.cpick,.cam-go span{transition:none}}
 .call-now{color:#A8331A;border-color:#E9B9AA;background:#FFF4F0}.call-now .i{flex:none}
+
+.who-b{display:inline-flex;align-items:center;gap:.5rem;min-height:2.5rem;padding:.2rem .4rem;margin:-.2rem -.4rem;border:0;border-radius:.6rem;background:none;color:inherit;font:inherit;cursor:pointer}.who-b:hover{background:rgb(var(--ink)/.06)}.who-b small{font-weight:400;opacity:.75}#guest-name{width:100%;margin-top:.8rem}.who:has(.who-b){max-width:18rem}.who span.g-n{display:inline}.who span.g-s{display:none}body[data-guest="1"] [data-h-click="lockNow"]{display:none}@media (max-width:860px){.who span.g-n,.who-b.g-0 span.g-s{display:none}.who span.g-s{display:block;max-width:4.5rem;overflow:hidden;text-overflow:ellipsis}.who-b.g-0 span.g-s{display:none}#area-title{white-space:nowrap}}
