@@ -61,7 +61,8 @@ const PXT = (() => {
   const COMMON = 'matkhau password iloveyou anhyeuem emyeuanh yeuem yeuanh vietnam hanoi saigon admin welcome facebook zalo gmail concho meocon tinhyeu giadinh maiyeu chocon khongbiet hoilamgi'.split(' ');
   function local(pw) { // xem điểm yếu ngay trên máy
     const out = [], p = PXR.low(pw), flat = p.replace(/[^a-z0-9]/g, ''), dg = pw.replace(/\D/g, '');
-    for (const v of vaultItems) { const val = String(v.value || ''), vd = val.replace(/\D/g, ''), isN = vd.length >= 6 && vd.length >= val.replace(/[\s.\-+/]/g, '').length * .7; if (isN) { for (let n = Math.min(vd.length, dg.length); n >= 5; n--) if (Array.from({ length: vd.length - n + 1 }, (_, i) => vd.slice(i, i + n)).some(x => dg.includes(x))) { out.push([3, `Có ${n} số trùng với ${v.label.toLowerCase()} trong két của bạn. Kẻ xấu thử thông tin cá nhân đầu tiên.`]); break; } } else if (/^(?:họ tên|khác|biển số xe)$/i.test(v.label)) { const parts = PXR.low(val).split(/[^a-z0-9]+/).filter(x => x.length > 2), last = parts[parts.length - 1]; if (parts.length && (flat.includes(parts.join('')) || (last && flat.includes(last) && (parts.length < 2 || parts.filter(x => flat.includes(x)).length > 1 || /\d{2,}/.test(dg))))) out.push([3, `Có chứa ${v.label.toLowerCase()} trong két của bạn.`]); } }
+    const toks = p.split(/[^a-z]+/).filter(Boolean), has = x => toks.length >= 4 ? toks.includes(x) : flat.includes(x); // cụm nhiều từ: chỉ tính khi đúng nguyên từ
+    for (const v of vaultItems) { const val = String(v.value || ''), vd = val.replace(/\D/g, ''), isN = vd.length >= 6 && vd.length >= val.replace(/[\s.\-+/]/g, '').length * .7; if (isN) { for (let n = Math.min(vd.length, dg.length); n >= 5; n--) if (Array.from({ length: vd.length - n + 1 }, (_, i) => vd.slice(i, i + n)).some(x => dg.includes(x))) { out.push([3, `Có ${n} số trùng với ${v.label.toLowerCase()} trong két của bạn. Kẻ xấu thử thông tin cá nhân đầu tiên.`]); break; } } else if (/^(?:họ tên|khác|biển số xe)$/i.test(v.label)) { const parts = PXR.low(val).split(/[^a-z0-9]+/).filter(x => x.length > 2), last = parts[parts.length - 1]; if (parts.length && (flat.includes(parts.join('')) || (last && has(last) && (parts.length < 2 || parts.filter(has).length > 1 || /\d{2,}/.test(dg))))) out.push([3, `Có chứa ${v.label.toLowerCase()} trong két của bạn.`]); } }
     if (/(?:19[5-9]\d|20[0-3]\d)/.test(dg)) out.push([2, 'Có vẻ chứa năm sinh. Đây là thứ dễ đoán nhất.']);
     if (/(?:^|\D)(?:0[35789]\d{8})(?:\D|$)/.test(pw)) out.push([3, 'Có vẻ chứa số điện thoại.']);
     const sq = SEQ.find(q => { for (let i = 0; i + 4 <= q.length; i++) if (p.includes(q.slice(i, i + 4))) return true; return false; }); if (sq) out.push([2, 'Có dãy phím liền nhau như 1234 hoặc qwer.']);
@@ -72,13 +73,7 @@ const PXT = (() => {
     return out.sort((a, b) => b[0] - a[0]);
   }
   let pwRun = 0, pwT = 0;
-  async function check() {
-    const i = gE('pw-in'), out = gE('pw-out'), pw = i.value, my = ++pwRun; clearTimeout(pwT); if (!pw) { out.innerHTML = ''; return null; }
-    const weak = local(pw); out.innerHTML = '<p class="hint busy">Đang tra trong kho mật khẩu đã lộ</p>'; const n = await leaked(pw); if (my !== pwRun) return null; pwT = setTimeout(pwClear, 90000);
-    const lv = n > 0 || weak.some(x => x[0] > 2) ? 3 : n === null || weak.some(x => x[0] > 0) ? 2 : 1, head = n > 0 ? 'Đổi mật khẩu này ngay' : weak.some(x => x[0] > 2) ? 'Quá dễ đoán, nên đổi' : weak.length ? 'Tạm được, có thể mạnh hơn' : n === null ? 'Chưa tra được trên kho đã lộ' : 'Mật khẩu này ổn';
-    out.innerHTML = `<div class="verdict v${lv}"><b>${head}</b><p>${n > 0 ? `Đã xuất hiện ${n.toLocaleString('vi-VN')} lần trong các vụ lộ dữ liệu. Kẻ xấu có sẵn mật khẩu này trong danh sách để thử.` : n === null ? 'Không kết nối được kho tra cứu. Kết quả dưới đây chỉ dựa trên cách đặt mật khẩu.' : 'Chưa thấy trong các vụ lộ đã biết. Điều này không bảo đảm tuyệt đối.'}</p></div>${weak.length ? `<ul class="plainlist">${weak.map(x => `<li>${x[1]}</li>`).join('')}</ul>` : ''}<p class="hint">Đang dùng chung mật khẩu này ở nhiều nơi thì vẫn nên đổi, mỗi nơi một mật khẩu.</p>`;
-    mucMood(lv > 2 ? 'alert' : lv > 1 ? 'think' : 'safe'); return { n, weak, lv };
-  }
+  function check() { return PXK.check(); }
   function pwClear() { pwRun++; clearTimeout(pwT); const i = gE('pw-in'); if (i) { i.value = ''; i.type = 'password'; gE('pw-out').innerHTML = ''; } }
   const PLACES = [
     ['gmail', 'Gmail, Google', 'Quan trọng nhất, vì mọi nơi khác đều gửi mã về đây.', 'https://myaccount.google.com/security'],
@@ -98,9 +93,10 @@ const PXT = (() => {
   // ================= 3. CHỤP KÍN =================
   const cam = { st: null, face: 'environment', frame: 'the', el: null, back: null };
   const FR = { the: ['Thẻ, CCCD', 1.586], giay: ['Giấy tờ A4', .707], tu: ['Tự do', 0] };
-  async function camOpen() {
+  async function camOpen(onShot) {
+    cam.onShot = typeof onShot === 'function' ? onShot : null;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return showToast('Trình duyệt này không cho mở camera. Hãy thử Chrome, Safari hoặc Edge bản mới.', 'warn');
-    if (!currentUser) await loginDemoAccount(); navigateTo('app'); switchAppTab('studio'); cam.back = document.activeElement;
+    if (!currentUser) await loginDemoAccount(); navigateTo('app'); if (!cam.onShot) switchAppTab('studio'); cam.back = document.activeElement;
     const el = cam.el = document.createElement('div'); el.className = 'cam'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Chụp kín');
     el.innerHTML = `<div class="cam-top"><b>Chụp kín</b><button type="button" class="icon-b" data-c="x" aria-label="Đóng camera">${svgIcon('x')}</button></div><div class="cam-view"><video playsinline muted autoplay></video><div class="cam-fr" hidden></div><p class="cam-msg">Đang mở camera</p></div><div class="cam-bot"><div class="cam-seg">${Object.entries(FR).map(([k, v]) => `<button type="button" data-c="f" data-k="${k}" aria-pressed="${k === cam.frame}">${v[0]}</button>`).join('')}</div><div class="cam-act"><button type="button" class="cam-s" data-c="flip">Đổi camera</button><button type="button" class="cam-go" data-c="shot" aria-label="Chụp" disabled><span></span></button><button type="button" class="cam-s" data-c="torch" hidden>Bật đèn</button></div><p class="cam-note">Ảnh gốc không lưu vào thư viện, không tự lên Google Photos hay iCloud.</p></div>`;
     el.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c; if (c === 'x') camClose(); else if (c === 'shot') camShot(); else if (c === 'flip') { cam.face = cam.face === 'user' ? 'environment' : 'user'; camStart(); } else if (c === 'f') { cam.frame = b.dataset.k; el.querySelectorAll('[data-c=f]').forEach(x => x.setAttribute('aria-pressed', x === b)); camFrame(); } else if (c === 'torch') { cam.light = !cam.light; cam.track.applyConstraints({ advanced: [{ torch: cam.light }] }).catch(() => { }); b.textContent = cam.light ? 'Tắt đèn' : 'Bật đèn'; } });
@@ -124,7 +120,7 @@ const PXT = (() => {
   function camFrame() { if (!cam.el) return; const f = cam.el.querySelector('.cam-fr'), r = camRect(); f.hidden = !r || r.all; if (r && !r.all) Object.assign(f.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); }
   async function camShot() {
     const v = cam.el.querySelector('video'), r = camRect(); if (!r) return; const m = r.all ? 0 : .035, sx = Math.max(0, (r.x - r.x0) / r.s - r.w / r.s * m), sy = Math.max(0, (r.y - r.y0) / r.s - r.h / r.s * m), sw = Math.min(v.videoWidth - sx, r.w / r.s * (1 + 2 * m)), sh = Math.min(v.videoHeight - sy, r.h / r.s * (1 + 2 * m)), k = Math.min(1, 2200 / Math.max(sw, sh));
-    const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height); camClose(); await takeCanvas(c, { origin: 'camera', name: 'Ảnh chụp kín ' + new Date().toLocaleDateString('vi-VN').replace(/\//g, '-') });
+    const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k); c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height); const done = cam.onShot; camClose(); if (done) return done(c); await takeCanvas(c, { origin: 'camera', name: 'Ảnh chụp kín ' + new Date().toLocaleDateString('vi-VN').replace(/\//g, '-') });
   }
   async function takeCanvas(c, meta) { S().nextMeta = meta; loadCanvasIntoStudio(c); PCF.st.user = true; document.dispatchEvent(new CustomEvent('pc:image')); navigateTo('app'); switchAppTab('studio'); setStep('edit'); await runAutoScan('all'); }
 

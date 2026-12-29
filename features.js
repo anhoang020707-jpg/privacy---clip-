@@ -220,6 +220,6 @@ const PCF = (() => {
       ${r.signs.length ? `<h3>Dấu hiệu</h3><ul class="signs">${r.signs.map(x => `<li><b>${x.t}</b><small>${x.d}</small></li>`).join('')}</ul>` : ''}${r.links.length ? `<h3>Link trong tin</h3><ul class="signs">${r.links.map(l => `<li class="${l.ok ? 'good' : l.bad ? 'bad' : ''}"><b class="break">${escapeHtml(l.h)}</b><small>${l.d}</small></li>`).join('')}</ul>` : ''}
       ${r.lv > 1 ? '<h3>Nên làm gì</h3><ul class="plainlist"><li>Gọi số in trên thẻ ngân hàng hoặc trang chính thức, không gọi số trong tin.</li><li>Lỡ cung cấp mã hoặc chuyển tiền: gọi ngân hàng khóa tài khoản ngay, rồi báo công an nơi gần nhất.</li><li>Báo số lừa đảo: gọi 156 hoặc nhắn tới 5656, miễn phí.</li></ul>' : ''}`;
   }
-  return { PURPOSES: PURPOSES2, byId, st, sniff, checkFile, openImage, applyPurpose, lens, lensNow, lensHtml, cats, attack, attackInto, copiesFlow, makeCopies, renderSent, traceFile, trace, embed, sent, TPL, applyTpl, scam, renderScam, SCAM_SAMPLES, plain, hosts, today };
+  return { PURPOSES: PURPOSES2, byId, st, sniff, checkFile, openImage, applyPurpose, lens, lensNow, lensHtml, cats, attack, attackInto, copiesFlow, makeCopies, renderSent, traceFile, trace, embed, sent, TPL, applyTpl, scam, renderScam, SCAM_SAMPLES, plain, hosts, today, stampName, blobOf, save, slug, newCode };
 })();
 window.PCF = PCF;

@@ -146,7 +146,7 @@
         <table>
           <thead><tr><th>Thông tin</th><th>Nằm ở đâu</th><th>Chúng tôi đọc được không</th></tr></thead>
           <tbody>
-            <tr><td>Ảnh, PDF bạn mở</td><td>Bộ nhớ tạm trên máy bạn</td><td>Không, ảnh không được tải lên</td></tr>
+            <tr><td>Ảnh, PDF bạn mở để che</td><td>Bộ nhớ tạm trên máy bạn</td><td>Không, ảnh không được tải lên</td></tr><tr><td>Giấy tờ bạn tự cất vào két</td><td>Máy bạn và kho file trên máy chủ</td><td>Có, nhưng đã mã hóa trên máy bạn trước khi gửi</td></tr>
             <tr><td>Két và hồ sơ</td><td>Mã hóa trên máy bạn rồi mới đồng bộ</td><td>Không, chỉ mật khẩu của bạn mở được</td></tr>
             <tr><td>Gmail đăng ký</td><td>Máy chủ đăng nhập</td><td>Có, cần để gửi mã khi quên mật khẩu</td></tr>
             <tr><td>Tên đăng nhập, số lượt quét, điểm</td><td>Máy chủ, không mã hóa</td><td>Có</td></tr>
@@ -427,8 +427,10 @@
     <li><b>Dán câu trả lời về đây</b><textarea id="ai-relay-response-input" rows="5" class="pf-in" placeholder="Câu trả lời của AI"></textarea><div class="row"><button type="button" class="btn btn-main" data-h-click="aiBack">Điền lại thông tin thật</button><button type="button" class="btn" data-h-click="aiPaste">Dán giúp tôi</button><button type="button" class="link" data-h-click="aiClear">Quên bảng thay thế</button></div><p id="ai-relay-map-badge" class="hint"></p></li></ol>
   <div id="relay-result-wrap" class="hidden form"><div class="between"><span id="relay-result-meta" class="hint"></span><div class="row"><button type="button" id="relay-raw-btn" class="link" data-h-click="aiRaw">Xem bản AI trả về</button><button type="button" class="btn btn-sm" data-h-click="aiCopy">Sao chép</button></div></div><div id="relay-result" class="hl-view"></div></div></div></section>
 
-      <section id="tab-scam" class="hidden"><div class="two">
-        <div class="panel form"><button type="button" class="sos" data-h-click="tab" data-a='["call"]'><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Đang có người gọi lạ?<small>Bấm đây để biết nên cúp máy hay không</small></span></button><h2>Soi tin nhắn lạ</h2><p class="hint">Chọn ảnh chụp màn hình hoặc dán chữ. App chỉ ra dấu hiệu lừa đảo ngay trên máy, không gửi nội dung đi đâu.</p>
+      <section id="tab-scam" class="hidden stack wide"><div class="hoi-top"><button type="button" class="sos" data-h-click="tab" data-a='["call"]'><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Đang có người gọi lạ?<small>Biết ngay nên cúp máy hay không</small></span></button><button type="button" class="sos soi" data-h-click="hoiSoi"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span>Soi tin nhắn<small>Chọn ảnh chụp hoặc dán chữ</small></span></button></div>
+      <div class="panel hoi"><h2>Hỏi Mực</h2><div id="hoi-chat"></div></div>
+      <div class="two" id="soi-box">
+        <div class="panel form"><h2>Soi tin nhắn lạ</h2><p class="hint">Chọn ảnh chụp màn hình hoặc dán chữ. App chỉ ra dấu hiệu lừa đảo ngay trên máy, không gửi nội dung đi đâu.</p>
           <label class="drop small shot" id="scam-shot"><span class="drop-ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span><b>Chọn ảnh chụp tin nhắn</b><span class="paste-tip">hoặc kéo thả, dán bằng Ctrl+V</span><input type="file" accept="image/png,image/jpeg,image/webp,image/bmp" data-h-change="scamShot" /></label><p id="scam-shot-st" class="hint" aria-live="polite"></p>
           <textarea id="scam-in" rows="9" data-h-input="scamIn" class="pf-in" placeholder="Ví dụ: Tài khoản của quý khách sẽ bị khóa trong 24h, bấm vào link..."></textarea>
           <div class="chips" id="scam-samples"></div><button type="button" class="link" data-h-click="tab" data-a='["refuse"]'>Muốn từ chối khéo? Lấy câu soạn sẵn</button></div>
@@ -443,13 +445,11 @@
         <div class="note"><div class="between"><span class="lbl">Link sạch</span><span id="url-removed-count" class="hint">Đã xóa 0 tham số</span></div><p id="url-cleaner-output" class="break">Chưa có liên kết</p></div>
         <button class="btn btn-main" data-h-click="urlCopy">Sao chép link sạch</button></div></section>
       <!-- ============ KÉT ============ -->
-      <section id="tab-vault" class="hidden"><div class="two">
-        <div class="panel form"><div class="vault-card"><div><h2>Két của bạn</h2><p>Mã hóa bằng mật khẩu trước khi rời máy</p></div></div>
-          <form data-h-submit="vaultAdd" class="vault-add"><select id="vault-item-label" class="pf-in" aria-label="Loại thông tin"><option value="Họ tên">Họ tên</option><option value="Số CCCD">Số CCCD</option><option value="Số ĐT">Số điện thoại</option><option value="Số TK NH">Số tài khoản</option><option value="Địa chỉ">Địa chỉ</option><option value="Biển số xe">Biển số xe</option><option value="Khác">Khác</option></select>
+      <section id="tab-vault" class="hidden stack"><div id="docs-box"></div>
+        <details class="panel fold vault-more"><summary>Thông tin để app tự nhận ra và che</summary><div class="form"><form data-h-submit="vaultAdd" class="vault-add"><select id="vault-item-label" class="pf-in" aria-label="Loại thông tin"><option value="Họ tên">Họ tên</option><option value="Số CCCD">Số CCCD</option><option value="Số ĐT">Số điện thoại</option><option value="Số TK NH">Số tài khoản</option><option value="Địa chỉ">Địa chỉ</option><option value="Biển số xe">Biển số xe</option><option value="Khác">Khác</option></select>
             <input id="vault-item-value" type="text" required autocomplete="off" placeholder="Thông tin cần bảo vệ" class="pf-in" /><button type="submit" class="btn btn-main">Cất vào két</button></form>
           <p class="hint">Mọi thứ trong két sẽ được nhận ra và che trước tiên khi quét ảnh, văn bản.</p>
-          <div id="vault-items-list"></div></div>
-        <div class="panel form"><h2>Két giúp bạn thế nào</h2><ul class="plainlist"><li>Quét ảnh hay văn bản, thứ gì trùng với két sẽ được che trước tiên, kể cả khi thiếu dấu.</li><li>Kiểm tra mật khẩu, app báo nếu mật khẩu chứa thông tin trong két.</li><li>Thông tin luôn được che trên màn hình. Bấm Xem thì hiện trong 12 giây.</li></ul></div></div></section>
+          <div id="vault-items-list"></div><p class="hint">Mã hóa bằng mật khẩu trước khi rời máy. Trên màn hình luôn được che, bấm Xem thì hiện trong 12 giây.</p></div></details></section>
       <section id="tab-sent" class="hidden"><div class="two">
         <div class="stack2"><div class="panel form"><h2>Ảnh bị lộ? Tra xem từ ai</h2><p class="hint">Chọn tấm ảnh bạn thấy trôi nổi trên mạng. App tìm dấu ẩn rồi so với danh sách bạn đã gửi.</p>
           <label class="drop small"><span class="drop-ic"><svg class="i" aria-hidden="true"><use href="#i-scan"/></svg></span><b>Chọn ảnh bị lộ</b><input type="file" accept="image/*" data-h-change="traceUp" /></label><div id="trace-out" aria-live="polite"></div>
@@ -458,11 +458,12 @@
         <div class="panel form"><h2>Nhắc nhờ xóa ảnh</h2><p class="hint">Mực nhắc khi bạn mở app. Muốn điện thoại tự kêu, bấm hình lịch để thêm vào lịch máy.</p><div id="note-list"></div></div></div></div></section>
       <section id="tab-pass" class="hidden"><div class="two">
         <div class="stack2"><form class="panel form" data-h-submit="pwCheck" autocomplete="off"><h2>Mật khẩu này đã bị lộ chưa?</h2>
+          <input id="pw-user" type="text" class="pf-in" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" data-h-input="pwTyping" placeholder="Tên tài khoản (không bắt buộc)" aria-label="Tên tài khoản" />
           <div class="pw-line"><input id="pw-in" type="password" class="pf-in" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="128" data-h-input="pwTyping" placeholder="Gõ mật khẩu cần kiểm tra" aria-label="Mật khẩu cần kiểm tra" /><button type="button" class="btn" data-h-click="pwEye">Hiện</button><button type="submit" class="btn btn-main">Kiểm tra</button></div>
           <div id="pw-out" class="form" aria-live="polite"></div>
-          <details class="fold"><summary>Gõ mật khẩu vào đây có an toàn không?</summary><ul class="plainlist"><li>Máy bạn đổi mật khẩu thành mã băm, rồi chỉ gửi 5 ký tự đầu của mã đó để tra trên Have I Been Pwned.</li><li>Kho trả về hàng trăm mã gần giống, máy bạn tự so. Không ai biết mật khẩu của bạn là gì.</li><li>Privex không lưu. Rời mục này hoặc sau 90 giây là ô tự xóa.</li></ul></details></form>
-          <div class="panel form"><h2>Tạo mật khẩu mới</h2><div class="seg" id="pw-kind"><button type="button" data-k="cau" data-h-click="pwKind" data-a='["cau"]'>Dễ nhớ</button><button type="button" data-k="ngau" data-h-click="pwKind" data-a='["ngau"]'>Ngẫu nhiên</button></div><code id="pw-gen" class="pw-gen"></code><p id="pw-gen-note" class="hint"></p><div class="row"><button type="button" class="btn btn-main" data-h-click="pwCopy">Sao chép</button><button type="button" class="btn" data-h-click="pwNew">Tạo cái khác</button></div><p class="hint">Đổi xong, để trình duyệt hoặc điện thoại nhớ hộ khi được hỏi. Privex không giữ mật khẩu này.</p></div></div>
-        <div class="panel form"><h2>Nên đổi theo thứ tự này</h2><p class="hint">Mỗi nơi một mật khẩu riêng. Đổi xong nơi nào thì đánh dấu nơi đó.</p><ul id="pass-list" class="plist"></ul></div></div></section>
+          <details class="fold"><summary>Gõ mật khẩu vào đây có an toàn không?</summary><ul class="plainlist"><li>Máy bạn đổi mật khẩu thành mã băm, rồi chỉ gửi 5 ký tự đầu của mã đó để tra trên Have I Been Pwned.</li><li>Kho trả về hàng trăm mã gần giống, máy bạn tự so. Không ai biết mật khẩu của bạn là gì.</li><li>Privex chỉ lưu khi bạn bấm lưu vào Sổ mật khẩu. Rời mục này hoặc sau 2 phút là ô tự xóa.</li></ul></details></form>
+          <div class="panel form"><h2>Tạo mật khẩu mới</h2><div class="seg" id="pw-kind"><button type="button" data-k="cau" data-h-click="pwKind" data-a='["cau"]'>Dễ nhớ</button><button type="button" data-k="ngau" data-h-click="pwKind" data-a='["ngau"]'>Ngẫu nhiên</button></div><code id="pw-gen" class="pw-gen"></code><p id="pw-gen-note" class="hint"></p><div class="row"><button type="button" class="btn btn-main" data-h-click="pwCopy">Sao chép</button><button type="button" class="btn" data-h-click="pwNew">Tạo cái khác</button></div><p class="hint">Đổi xong, lưu vào Sổ mật khẩu hoặc để trình duyệt nhớ hộ.</p></div></div>
+        <div class="stack2"><div class="panel form" id="pw-book"></div><div class="panel form"><h2>Nên đổi theo thứ tự này</h2><p class="hint">Mỗi nơi một mật khẩu riêng. Đổi xong nơi nào thì đánh dấu nơi đó.</p><ul id="pass-list" class="plist"></ul></div></div></div></section>
       <section id="tab-history" class="hidden"><div class="panel form"><div class="between"><h2>Lịch sử</h2><div class="row"><button class="btn btn-sm" data-h-click="histExport">Xuất danh sách</button><button class="btn btn-sm" data-h-click="histClear">Xóa hết</button></div></div>
   <p id="hist-mode-note" class="note"></p><div class="between"><div id="hist-filters" class="chips"></div><input id="hist-search" data-h-input="histQ" placeholder="Tìm trong lịch sử" class="pf-in sm" aria-label="Tìm trong lịch sử" /></div>
   <div class="scroll-x"><table class="tb"><thead><tr><th>Lúc</th><th>Việc</th><th>Chi tiết</th><th>Kết quả</th><th></th></tr></thead><tbody id="history-table-body"></tbody></table></div></div>
@@ -500,16 +501,20 @@
   </section>
 </div>
 <div id="pwa-status" role="status"><div class="pwa-copy"><strong id="pwa-title"></strong><small id="pwa-message"></small></div><button id="pwa-install" class="btn btn-sm btn-main" type="button" hidden>Cài đặt</button><button id="pwa-dismiss" class="icon-b" type="button" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<script src="./engine.js?v=9"></script>
-<script src="./cloud-sync.js?v=9"></script>
-<script src="./features.js?v=9"></script>
-<script src="./read.js?v=9"></script>
-<script src="./scam.js?v=9"></script>
-<script src="./brand.js?v=9"></script>
-<script src="./ui.js?v=9"></script>
-<script src="./more.js?v=9"></script>
-<script src="./tools.js?v=9"></script>
-<script src="./muc.js?v=9"></script>
-<script src="./pwa.js?v=9"></script>
+<script src="./engine.js?v=10"></script>
+<script src="./cloud-sync.js?v=10"></script>
+<script src="./features.js?v=10"></script>
+<script src="./read.js?v=10"></script>
+<script src="./scam.js?v=10"></script>
+<script src="./brand.js?v=10"></script>
+<script src="./ui.js?v=10"></script>
+<script src="./more.js?v=10"></script>
+<script src="./tools.js?v=10"></script>
+<script src="./send.js?v=10"></script>
+<script src="./docs.js?v=10"></script>
+<script src="./pass.js?v=10"></script>
+<script src="./hoi.js?v=10"></script>
+<script src="./muc.js?v=10"></script>
+<script src="./pwa.js?v=10"></script>
 </body>
 </html>

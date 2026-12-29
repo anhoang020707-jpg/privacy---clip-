@@ -14,8 +14,8 @@ function demoRun() { if (matchMedia('(prefers-reduced-motion: reduce)').matches)
 // ---- Điều hướng ----
 const AREAS = {
   anh: { title: 'Che', tabs: [['studio', 'Ảnh'], ['text', 'Văn bản'], ['history', 'Lịch sử']] },
-  chu: { title: 'Lừa đảo', tabs: [['scam', 'Soi tin nhắn'], ['call', 'Đang có người gọi'], ['rescue', 'Lỡ lộ thông tin']] },
-  ket: { title: 'Két', tabs: [['vault', 'Thông tin của tôi'], ['sent', 'Ai làm lộ'], ['pass', 'Mật khẩu']] },
+  chu: { title: 'Lừa đảo', tabs: [['scam', 'Hỏi Mực'], ['call', 'Đang có người gọi'], ['rescue', 'Lỡ lộ thông tin']] },
+  ket: { title: 'Két', tabs: [['vault', 'Giấy tờ'], ['sent', 'Ai làm lộ'], ['pass', 'Mật khẩu']] },
   tk: { title: 'Tài khoản', tabs: [['settings', 'Hồ sơ'], ['security', 'Bảo mật']] }
 };
 const UNDER = { batch: 'studio', relay: 'text', link: 'text', refuse: 'scam' }; // mục phụ, mở từ bên trong mục chính

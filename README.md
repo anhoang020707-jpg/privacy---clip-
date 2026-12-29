@@ -16,3 +16,10 @@ Che thông tin trên ảnh ngay trên máy người dùng, két mã hóa đồng
 - `chinh-sach.html`: bản nháp chính sách riêng tư, cần điền phần trong ngoặc vuông
 
 Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay mật khẩu nào.
+
+## v10
+
+- `send.js`: gửi một ảnh cho nhiều nơi, mỗi người một bản có dấu ẩn
+- `docs.js`: két giấy tờ, mã hóa rồi mới gửi lên kho `privacy-clip-sync`
+- `pass.js`: kiểm tra mật khẩu và Sổ mật khẩu
+- `hoi.js`: Hỏi Mực

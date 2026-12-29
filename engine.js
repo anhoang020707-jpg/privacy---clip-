@@ -1992,10 +1992,11 @@ async function detectSensitiveTextOCR(canvas) {
             title: 'Xem lại trước khi tải',
             body: 'App có thể bỏ sót. Nhìn kỹ xem còn số, tên, khuôn mặt hay mã nào đọc được không. Bấm vào ảnh để phóng to.',
             extraHtml: `<img id="rv-img" src="${src}" alt="Ảnh sắp tải xuống" class="rounded-lg border hairline" style="max-width:100%;max-height:42vh;margin:0 auto;display:block;cursor:zoom-in">
-              ${warn.length ? `<div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 space-y-2">${warn.map(w => `<div>${w}</div>`).join('')}</div>` : `<p class="note note-ok">Đã che ${covered} chỗ, đã quét mã QR, khuôn mặt và chữ.</p>`}<div id="rv-attack" class="attack"></div>${ask === false ? '' : `<div class="to-who"><label class="lbl" for="rv-to">Gửi cho ai? (không bắt buộc)</label><input id="rv-to" class="pf-in" maxlength="40" autocomplete="off" placeholder="Ví dụ: Chị Lan chủ trọ" value="${escapeHtml(toVal)}"><label class="check"><input id="rv-mark" type="checkbox" ${toMk ? 'checked' : ''}><span>In chìm tên người nhận lên ảnh</span></label><p class="hint">Điền tên thì ảnh có dấu ẩn riêng. Sau này ảnh bị lộ, bạn tra được nó từ ai.</p></div>`}`,
+              ${warn.length ? `<div class="mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 space-y-2">${warn.map(w => `<div>${w}</div>`).join('')}</div>` : `<p class="note note-ok">Đã che ${covered} chỗ, đã quét mã QR, khuôn mặt và chữ.</p>`}<div id="rv-attack" class="attack"></div>${ask === false ? '' : '<div id="rv-send"></div>'}`,
             confirmText: covered ? 'Tải ảnh' : 'Vẫn tải ảnh chưa che', cancelText: 'Quay lại',
-            onConfirm: () => { S.toWho = gE('rv-to') ? gE('rv-to').value.trim().slice(0, 40) : ''; S.toMark = !!(gE('rv-mark') && gE('rv-mark').checked); resolve(true); }, onCancel: () => resolve(false)
+            onConfirm: () => { S.send = ask === false ? null : PXG.collect(); resolve(true); }, onCancel: () => resolve(false)
           });
+          PXG.mount(gE('rv-send'));
           gE('rv-img').onclick = () => zoomImage(src); if (window.PCF) PCF.attackInto(gE('rv-attack'), () => { if (gE('rv-to')) { toVal = gE('rv-to').value; toMk = gE('rv-mark').checked; } show(); });
           const b = gE('rv-black'); if (b) b.onclick = () => { if (gE('rv-to')) { toVal = gE('rv-to').value; toMk = gE('rv-mark').checked; } pushStudioHistory(); weak.forEach(r => { r.custom = Object.assign(r.custom || {}, { style: 'black', intensity: 100 }); }); renderRegionsList(); show(); };
         };
@@ -2007,7 +2008,7 @@ async function detectSensitiveTextOCR(canvas) {
     async function exportCleanJPG() {
       if (!studioState.sourceCanvas.width) return;
       if (!await reviewBeforeExport()) return;
-      if (studioState.toWho) { const to = studioState.toWho; try { await PCF.makeCopies([to], studioState.toMark); incrementUserStats(0, activeRegs().length); showToast(`Đã tải bản riêng cho ${to}. Sau này tra ở Két, mục Ai làm lộ.`, 'success'); } catch (err) { console.error(err); showToast('Chưa tạo được bản riêng: ' + err.message, 'error'); } return; }
+      if (studioState.send && (studioState.send.rows.length || studioState.send.keep) && await PXG.run(studioState.send)) return;
       const finalCanvas = buildFinalComposedCanvas();
       finalCanvas.toBlob((blob) => {
         const a = document.createElement('a');

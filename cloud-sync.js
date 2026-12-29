@@ -409,6 +409,7 @@
       body: 'Toàn bộ dữ liệu của ' + S.email + ' trên máy chủ và trên thiết bị này sẽ bị xóa ngay. Không thể khôi phục.',
       onConfirm: () => lock(async () => {
         if (!await ensureAuth(S)) throw new Error('Hãy đăng nhập lại rồi thử lại.');
+        await PXD.wipeAll();
         const { error } = await sb.rpc('delete_my_account');
         if (error) throw new Error(error.code === 'PGRST202' ? 'Máy chủ chưa bật chức năng xóa tài khoản.' : isNet(error) ? 'Không kết nối được máy chủ.' : error.message);
         end(); logoutUser();
