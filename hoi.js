@@ -23,7 +23,7 @@ const PXH = (() => {
   }
   function advise(k, text) {
     last = { type: 'scam', k, text };
-    say(`Cách xác minh: ${k[2]}`, [['Soạn câu trả lời', () => replies(k)], ['Lỡ làm theo rồi', () => { switchAppTab('rescue'); PXM.renderRescue(/otp|ma xac/.test(F(text)) ? 'otp' : /app|apk/.test(F(text)) ? 'app' : 'tien'); }], ['Báo lừa đảo', () => say('Gọi 156 hoặc nhắn tới 5656, miễn phí. Mất tiền thì gọi ngân hàng trước rồi trình báo công an gần nhất.', null, 'calm', true)]], 'calm', true);
+    say(`Cách xác minh: ${k[2]}`, [['Soạn câu trả lời', () => replies(k)], ['Tôi lỡ làm theo rồi', () => { const a = PXN.told(F(text)).ask.map(x => PXT.ASK[x][3]).filter(Boolean); hurt(a); }], ['Xem từng dấu hiệu', detail], ['Báo lừa đảo', () => say('Gọi 156 hoặc nhắn tới 5656, miễn phí. Mất tiền thì gọi ngân hàng trước rồi trình báo công an gần nhất.', null, 'calm', true)]], 'calm', true);
   }
   const QS = [
     ['Họ có đòi tiền, mã OTP, mật khẩu, bảo cài ứng dụng hay gửi giấy tờ không?', 4],
@@ -45,8 +45,8 @@ const PXH = (() => {
     advise(k, text);
   }
   function scam(text) {
-    const r = PCF.scam(text), k = kindOf(text); talk = null;
-    switchAppTab('scam'); gE('scam-in').value = text; PCF.renderScam(text);
+    const r = PCF.scam(text), k = kindOf(text); talk = null; reset();
+    if (!curHost) quiet(() => switchAppTab('scam')); gE('scam-in').value = text; PCF.renderScam(text);
     const why = r.signs.slice(0, 3).map(s => s.t.toLowerCase()).concat(r.links.filter(l => l.bad).map(l => 'link ' + l.h + ' không chính thức'));
     if (r.lv === 3) { say(`Rất giống lừa đảo. Dấu hiệu rõ nhất: ${why.join('; ')}.\nĐừng bấm link, đừng chuyển tiền, đừng đưa mã.`, null, 'alert', true); return advise(k, text); }
     say(r.lv === 2 ? `Đáng ngờ: ${why.join('; ')}. Mình hỏi thêm 3 câu để chắc hơn nhé.` : 'Chưa thấy dấu hiệu lừa đảo rõ trong chữ. Để chắc hơn, mình hỏi bạn 3 câu nhé.', null, 'think', true);
@@ -122,20 +122,111 @@ const PXH = (() => {
     if (MUC.leakIn(t)) return false;
     if (follow(t, raw) || feature(t)) return true;
     // kể lại chuyện bằng lời: "có người gọi bảo tôi…"
-    if (/(co (nguoi|ai|so)|ho|no|ben kia).{0,16}(goi|nhan|bao|keu|yeu cau|doi|gui)/.test(t) && !/\b(che|anh nay|tai anh)\b/.test(t)) { scam(raw); return true; }
+    if (PXN.story(t) && !/\b(che|anh nay|tai anh)\b/.test(t) && hear(t)) return true;
+    if (/\b(co (nguoi|ai|so)|ho|no|ben kia)\b.{0,16}\b(goi|nhan|bao|keu|yeu cau|doi|gui)\b/.test(t) && !/\b(che|anh nay|tai anh)\b/.test(t)) { scam(raw); return true; }
     return false;
   }
 
-  // ---------- 5. Màn Hỏi Mực: khung trò chuyện nằm ngay trong trang ----------
-  let curHost = false;
+  // ---------- 5. Kể chuyện đang gặp: Mực hiểu chữ gõ tay lẫn nút bấm ----------
+  const call = PXT.call, names = o => Object.entries(o).map(([k, v]) => [k, v[0]]);
+  const box = () => gE('muc-log');
+  const top = d => { if (d) { const b = box(); b.scrollTop += d.getBoundingClientRect().top - b.getBoundingClientRect().top - 12; } return d; };
+  const head = (d, lv) => { if (!d) return d; if (lv) d.classList.add('vd', 'v' + lv); const f = d.firstChild; if (f && f.nodeType === 3) { const b = document.createElement('b'); b.className = 'big'; b.textContent = f.textContent; f.replaceWith(b); if (b.nextSibling && b.nextSibling.nodeName === 'BR') b.nextSibling.remove(); } return d; };
+  const picks = d => { if (d) d.classList.add('picks'); return d; };
+  const reset = () => { call.who = ''; call.ask.clear(); };
+  const copy = r => navigator.clipboard.writeText(r).then(() => showToast('Đã chép câu trả lời.', 'success'), () => showToast('Trình duyệt không cho chép, hãy bôi đen rồi chép tay.', 'warn'));
+  let chan = 'goi';
+  function detail() { quiet(() => switchAppTab('scam')); const b = gE('soi-box'); b.open = true; b.scrollIntoView({ block: 'start' }); }
+  function askWho(t) { return picks(say(t || 'Họ xưng là ai? Bấm chọn, hoặc gõ điều bạn nghe được.', names(PXT.WHO).map(([k, n]) => [n, () => { call.who = k; call.ask.size ? verdict() : askWhat(); }]), 'listen', true)); }
+  function askWhat() {
+    const w = call.who ? PXT.WHO[call.who][1] + '\n' : '';
+    return picks(say(`${w}${call.ask.size ? 'Họ còn đòi gì nữa?' : 'Họ đang đòi bạn làm gì?'}`, names(PXT.ASK).filter(([k]) => !call.ask.has(k)).map(([k, n]) => [n, () => { call.ask.add(k); verdict(); }]).concat([[call.ask.size ? 'Hết rồi' : 'Chưa đòi gì', () => call.ask.size ? verdict() : say(chan === 'goi' ? 'Chưa thấy dấu hiệu lừa đảo. Nghe tiếp cũng được, nhưng đừng đọc mã, đừng chuyển tiền và đừng cài gì. Họ đòi gì thì nói mình ngay.' : 'Chưa thấy dấu hiệu lừa đảo. Đừng gửi mã, tiền hay giấy tờ. Họ đòi gì thì nói mình ngay.', null, 'safe', true)]]), 'listen', true));
+  }
+  function verdict(pre) {
+    const A = PXT.ASK, ks = [...call.ask].sort((x, y) => A[y][1] - A[x][1]), live = chan === 'goi'; let j = PXT.judge(call.who, call.ask);
+    if (ks.length === 1 && ks[0] === 'gt' && ['', 'la', 'than', 'tr'].includes(call.who)) j = { lv: 2, t: 'Khoan gửi, xác minh trước đã', d: 'Nếu là nơi thật sự cần, hãy che bớt số và in chìm mục đích trước khi gửi.' };
+    else if (!live) j = j.lv === 3 ? { lv: 3, t: call.who === 'than' ? 'Dừng lại, gọi vào số cũ' : 'Đừng làm theo', d: call.who === 'than' ? 'Tự bấm số bạn vẫn lưu của người đó, nghe giọng và hỏi một chuyện chỉ hai người biết.' : 'Dấu hiệu lừa đảo rất rõ. Đừng trả lời thêm, đừng bấm link.' } : j.lv === 2 ? { lv: 2, t: 'Đáng ngờ, xác minh trước đã', d: 'Tự tìm số chính thức để hỏi lại. Đừng dùng số hay link họ đưa.' } : j;
+    const k = KIND.find(x => x[0] === ({ ca: 'police', nh: 'bank', nn: 'gov', ship: 'ship', than: 'loan', qua: 'prize', viec: 'job' })[call.who]) || KIND[KIND.length - 1]; last = { type: 'story', k };
+    const acts = [live ? ['Tôi đã cúp máy', bye] : ['Soạn câu trả lời', () => replies(k)], ['Họ còn đòi thêm', askWhat], ['Tôi lỡ làm theo rồi', () => hurt(ks.map(x => A[x][3]).filter(Boolean))]];
+    const d = head(say(`${j.t}\n${pre ? pre + ' ' : ''}${j.d}${call.who ? `\nNên biết: ${PXT.WHO[call.who][1]}` : ''}`, acts, j.lv > 2 ? 'alert' : 'think', true), j.lv);
+    if (d && ks.length && live) { const q = document.createElement('div'); q.className = 'sayit'; q.innerHTML = `<small>Nói lại đúng câu này</small><q>${esc(A[ks[0]][2])}</q>`; d.insertBefore(q, d.querySelector('.acts')); }
+    return top(d);
+  }
+  function bye() { reset(); say('Tốt lắm. Nếu muốn kiểm tra lại, hãy tự gọi số chính thức. Họ gọi lại thì đừng nghe, chặn số đó.\nTrong lúc nói chuyện, bạn có lỡ đưa gì cho họ không?', [['Không đưa gì', () => say('Vậy là ổn rồi. Báo số lừa đảo miễn phí: gọi 156 hoặc nhắn tới 5656.', null, 'happy', true)], ['Tôi lỡ đưa rồi', () => pickRescue()]], 'safe', true); }
+
+  // ---- Lỡ làm theo ----
+  function hurt(a) { const l = [...new Set(a)]; l.length === 1 ? rescue(l) : pickRescue(null, l); }
+  function pickRescue(t, first) {
+    const R = Object.entries(PXM.RESCUE).sort((x, y) => (first || []).includes(y[0]) - (first || []).includes(x[0]));
+    return picks(say(t || 'Bình tĩnh, làm đúng thứ tự thì vẫn giảm được thiệt hại. Bạn lỡ đưa hay làm gì rồi? Bấm chọn, hoặc gõ chuyện vừa xảy ra.', R.map(([k, r]) => [r.n, () => rescue([k])]), 'calm', true));
+  }
+  function rescue(list) {
+    const [k, ...more] = list; talk = null; last = { type: 'rescue' };
+    if (k === 'link') return say('Đóng trang đó lại ngay. Chỉ mở link thì thường chưa mất gì, nguy hiểm là ở bước sau. Sau khi bấm link, bạn có làm gì nữa không?', [['Nhập mật khẩu, OTP', () => rescue(['otp'])], ['Nhập số thẻ', () => rescue(['the'])], ['Cài ứng dụng', () => rescue(['app'])], ['Gửi CCCD, ảnh mặt', () => rescue(['cccd'])], ['Chỉ bấm thôi', () => say('Vậy rủi ro thấp. Xóa file lạ nếu máy vừa tự tải về, đừng cài và đừng mở lại link. Vài ngày tới để ý tin báo đăng nhập lạ.', null, 'safe', true)]], 'think', true);
+    const old = gE('rescue-box'); if (old) old.closest('.nh').remove();
+    const a = say(k === 'anh' ? 'Mình rất tiếc vì bạn gặp chuyện này. Lỗi không nằm ở bạn. Làm theo thứ tự này nhé.' : `Bình tĩnh. Làm từ trên xuống, việc gấp nhất ở đầu.`, null, 'alert', true);
+    const d = say('', null, 'alert', true); d.classList.add('resc-card'); d.replaceChildren(); const b = document.createElement('div'); b.id = 'rescue-box'; b.className = 'form'; d.append(b); PXM.renderRescue(k);
+    const rest = more.filter(x => PXM.RESCUE[x]); if (rest.length) say('Bạn còn gặp chuyện này nữa, làm xong phần trên thì xem tiếp:', rest.map(x => [PXM.RESCUE[x].n, () => rescue([x])]), 'calm', true);
+    return top(a);
+  }
+
+  // ---- Câu hay hỏi khi đang gặp chuyện ----
+  const FAQ = [
+    [/(lay|doi|lay) (lai )?(duoc )?.{0,10}tien.{0,14}(khong|sao|the nao|\?)|co lay lai|hoan lai tien/, 'Có thể, nhưng không chắc. Báo ngân hàng càng sớm thì càng dễ giữ lại được khoản tiền, nên gọi ngay số in sau thẻ, rồi trình báo công an. Ai nhận "lấy lại tiền" có thu phí thường cũng là kẻ lừa.'],
+    [/(no|ho) (biet|doc dung|noi dung|co) .{0,24}(ten|cccd|can cuoc|dia chi|thong tin|so tai khoan)/, 'Họ biết tên, số CCCD hay địa chỉ của bạn không có nghĩa là họ thật. Dữ liệu cá nhân bị mua bán rất nhiều. Vẫn cúp máy và tự gọi số chính thức.'],
+    [/(goi lai|goi hoai|goi mai|goi lien tuc|lam phien|van (dang )?goi)/, 'Đừng nghe và đừng gọi lại. Chặn số đó, rồi báo miễn phí qua 156 hoặc nhắn tới 5656. Nếu họ gọi từ nhiều số, bật chế độ im lặng với số lạ trên điện thoại.'],
+    [/(so|tong dai) .{0,16}(ngan hang|chinh thuc|that)|goi (so|cho ai|dau|vao dau)|tim so/, 'Dùng số in ở mặt sau thẻ, hoặc số trong ứng dụng chính thức. Đừng lấy số trong tin nhắn, và cẩn thận số quảng cáo hiện đầu trang tìm kiếm.'],
+    [/bao (lua dao|cong an|cao) (o dau|the nao|sao|cho ai)|to (cao|giac) .{0,16}(dau|sao|the nao)/, 'Báo số lừa đảo: gọi 156 hoặc nhắn tới 5656, miễn phí. Đã mất tiền hoặc bị đe dọa: tới công an phường, xã gần nhất, hoặc dùng mục Tố giác tội phạm trong VNeID. Nhớ giữ lại tin nhắn và biên lai.'],
+    [/(cup may|khong nghe) .{0,20}(co sao|bi (bat|phat|gi)|duoc khong)|so .{0,14}bi bat/, 'Cúp máy không phạm luật gì cả. Công an thật cần làm việc sẽ gửi giấy mời hoặc gặp trực tiếp, không bắt ai qua điện thoại.']
+  ];
+  // Nghe một câu kể: cập nhật "họ là ai, họ đòi gì" rồi kết luận
+  function hear(t) {
+    const r = PXN.told(t); if (!r.who && !r.ask.length) return false;
+    if (curMode !== 'call') chan = PXN.calling(t) ? 'goi' : /\b(nhan tin|nhan|tin nhan|gui tin|zalo|messenger)\b/.test(t) || !curMode || !call.who && !call.ask.size ? 'tin' : chan;
+    if (chan === 'tin' && !/^(no|ho|roi|con|gio|ben kia|va|ma|them)\b/.test(t)) reset(); // chuyện mới, không trộn với chuyện trước
+    if (r.who && call.who && r.who !== call.who) call.ask.clear(); if (r.who) call.who = r.who; r.ask.forEach(k => call.ask.add(k));
+    if (call.ask.size) verdict(r.not ? 'Tốt, bạn chưa làm theo, cứ giữ như vậy.' : ''); else askWhat(); return true;
+  }
+  // Mọi câu gõ trong mục Lừa đảo đi qua đây trước
+  function triage(raw, t) {
+    if (!curMode) return false; const hosts = PCF.hosts(raw).length, me = /\b(toi|minh)\b/.test(t), pasted = !PXN.story(t) && !me && (hosts || raw.length > 90 || /\n/.test(raw));
+    if (pasted) { scam(raw); return true; }
+    if (/^(mo|vao|den|xem|che|tai|quet|khoa man|dang xuat|chu to|bat chu|tat chu|cat|luu)\b|tu choi|doi giong/.test(t) && !PXN.story(t)) return false;
+    const d = PXN.did(t); if (d.list.length) { rescue(d.list); return true; } if (d.some) { hurt([...call.ask].map(x => PXT.ASK[x][3]).filter(Boolean)); return true; }
+    const f = FAQ.find(([re]) => re.test(t)); if (f) { say(f[1], null, 'calm', true); return true; }
+    if (follow(t, raw)) return true;
+    if (/(da|vua) (cup|tat|ngat) (may|roi)|cup (may )?roi/.test(t)) { bye(); return true; }
+    if (/(co phai|la|co) (la )?(lua|that)( dao)?( khong)?|tin duoc khong/.test(t)) { if (call.ask.size) { verdict(); return true; } if (last && last.type === 'scam') { scam(last.text); return true; } }
+    if (hear(t)) return true;
+    if (/^(co nguoi|ho|no|dang)( van)?( dang)? goi/.test(t) || /(co|dang) (nguoi|so) .{0,8}goi/.test(t)) { chan = 'goi'; askWho(); return true; }
+    if (PCF.scam(raw).lv > 1) { scam(raw); return true; }
+    if (/\b(so qua|lo qua|hoang|run|khoc|roi qua)\b/.test(t)) { curMode === 'rescue' ? pickRescue() : askWho('Bình tĩnh, có mình đây. Chưa làm gì theo lời họ cả. Họ xưng là ai?'); return true; }
+    return false;
+  }
+  function unsure() {
+    if (curMode === 'rescue') return pickRescue('Mình chưa hiểu rõ câu này. Bạn gõ lại bằng một câu ngắn, ví dụ "lỡ chuyển tiền cho người lạ", hoặc chọn bên dưới.');
+    return askWho('Mình chưa hiểu rõ câu này. Bạn gõ ngắn gọn họ là ai và đòi gì, ví dụ "công an gọi đòi chuyển tiền", hoặc chọn họ xưng là ai.');
+  }
+
+  // ---------- 6. Ba phần của mục Lừa đảo: cùng một khung trò chuyện, Mực mở lời theo từng phần ----------
+  const OPEN = {
+    scam: () => say('Bạn đang gặp chuyện gì?\nDán tin nhắn lạ, gửi ảnh chụp, hoặc gõ chuyện bạn gặp bằng lời của bạn. Mình xem ngay trên máy, không gửi đi đâu.', [['Gửi ảnh chụp tin nhắn', () => gE('muc-file').click()], ['Có người đang gọi', () => { chan = 'goi'; askWho(); }], ['Tôi lỡ làm theo rồi', () => pickRescue()]], 'hello', true),
+    call: () => { chan = 'goi'; reset(); return askWho('Họ xưng là ai?\nBật loa ngoài rồi bấm chọn, hoặc gõ điều bạn nghe được, ví dụ "công an đòi chuyển tiền". Mình không nghe được cuộc gọi.'); },
+    rescue: () => pickRescue('Bạn lỡ đưa hay làm gì rồi?\nBấm chọn, hoặc gõ chuyện vừa xảy ra, ví dụ "lỡ đọc OTP rồi". Mình xếp việc gấp nhất lên đầu.')
+  };
+  const HINT = { scam: 'Kể chuyện, dán tin', call: 'Gõ điều họ đang nói', rescue: 'Gõ chuyện vừa xảy ra', '': 'Nhắn cho Mực' };
+  let curHost = false, curMode = '', hush = false;
+  const quiet = f => { hush = true; try { f(); } finally { hush = false; } };
   function place(tab) {
-    const host = gE('hoi-chat'), panel = gE('muc-panel'); if (!host || !panel) return; const into = tab === 'scam', parts = ['muc-log', 'muc-chips'].map(gE).concat(panel.querySelector('.muc-form') || host.querySelector('.muc-form'));
-    (into ? host : panel).append(...parts); curHost = into; document.body.classList.toggle('hoi-on', into);
-    if (into) { panel.hidden = true; document.body.classList.remove('muc-new', 'muc-open'); if (!gE('muc-log').children.length) say('Dán tin nhắn lạ vào đây, hoặc kể cho mình chuyện đang xảy ra. Mình soi, hỏi thêm nếu chưa rõ, rồi chỉ cách xác minh và soạn câu trả lời.', null, 'hello', true); gE('muc-log').scrollTop = 1e9; }
+    const panel = gE('muc-panel'), mode = OPEN[tab] ? tab : '', host = mode ? document.querySelector(`#tab-${mode} .hoi-chat`) : panel; if (!panel || !host) return;
+    host.append(gE('muc-log'), gE('muc-chips'), document.querySelector('.muc-form')); curHost = !!mode; curMode = mode; document.body.classList.toggle('hoi-on', curHost); gE('muc-in').placeholder = HINT[mode];
+    if (!mode) return; panel.hidden = true; document.body.classList.remove('muc-new', 'muc-open');
+    const b = box(), l = b.lastElementChild; if (hush) { b.scrollTop = 1e9; return; }
+    if (l && l.classList.contains('opener')) l.remove(); talk = null; const d = OPEN[mode](); if (d) { d.classList.add('opener'); head(d); top(d); }
   }
   document.addEventListener('pc:tab', e => place(e.detail));
-  document.addEventListener('pc:view', e => { if (e.detail !== 'app') { talk = last = null; place(''); } });
-  Object.assign(H, { hoiSoi() { gE('soi-box').scrollIntoView({ behavior: 'smooth', block: 'start' }); gE('scam-in').focus({ preventScroll: true }); } });
-  return { scam, dialog, answer, place, replies, get inline() { return curHost; } };
+  document.addEventListener('pc:view', e => { if (e.detail !== 'app') { talk = last = null; reset(); place(''); } });
+  Object.assign(H, { hoiSoi() { say('Dán tin nhắn vào ô bên dưới rồi bấm Gửi, hoặc gửi mình ảnh chụp màn hình.', [['Chọn ảnh chụp', () => gE('muc-file').click()]], 'sniff', true); gE('muc-in').focus({ preventScroll: true }); } });
+  return { scam, dialog, answer, triage, unsure, rescue, pickRescue, quiet, place, replies, get inline() { return curHost; } };
 })();
 window.PXH = PXH;

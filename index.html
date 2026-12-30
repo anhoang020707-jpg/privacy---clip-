@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./app.css?v=11" />
+  <link rel="stylesheet" href="./app.css?v=12" />
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
@@ -428,18 +428,18 @@
   <div id="relay-result-wrap" class="hidden form"><div class="between"><span id="relay-result-meta" class="hint"></span><div class="row"><button type="button" id="relay-raw-btn" class="link" data-h-click="aiRaw">Xem bản AI trả về</button><button type="button" class="btn btn-sm" data-h-click="aiCopy">Sao chép</button></div></div><div id="relay-result" class="hl-view"></div></div></div></section>
 
       <section id="tab-scam" class="hidden stack wide"><div class="hoi-top"><button type="button" class="sos" data-h-click="tab" data-a='["call"]'><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>Đang có người gọi lạ?<small>Biết ngay nên cúp máy hay không</small></span></button><button type="button" class="sos soi" data-h-click="hoiSoi"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span>Soi tin nhắn<small>Chọn ảnh chụp hoặc dán chữ</small></span></button></div>
-      <div class="panel hoi"><h2>Hỏi Mực</h2><div id="hoi-chat"></div></div>
-      <div class="two" id="soi-box">
-        <div class="panel form"><h2>Soi tin nhắn lạ</h2><p class="hint">Chọn ảnh chụp màn hình hoặc dán chữ. App chỉ ra dấu hiệu lừa đảo ngay trên máy, không gửi nội dung đi đâu.</p>
+      <div class="hoi-chat"></div>
+      <details class="fold" id="soi-box"><summary>Tự soi từng dấu hiệu trong tin nhắn</summary><div class="two">
+        <div class="form"><p class="hint">Dán chữ hoặc chọn ảnh chụp. App chỉ ra dấu hiệu lừa đảo ngay trên máy, không gửi nội dung đi đâu.</p>
           <label class="drop small shot" id="scam-shot"><span class="drop-ic"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span><b>Chọn ảnh chụp tin nhắn</b><span class="paste-tip">hoặc kéo thả, dán bằng Ctrl+V</span><input type="file" accept="image/png,image/jpeg,image/webp,image/bmp" data-h-change="scamShot" /></label><p id="scam-shot-st" class="hint" aria-live="polite"></p>
-          <textarea id="scam-in" rows="9" data-h-input="scamIn" class="pf-in" placeholder="Ví dụ: Tài khoản của quý khách sẽ bị khóa trong 24h, bấm vào link..."></textarea>
+          <textarea id="scam-in" rows="7" data-h-input="scamIn" class="pf-in" aria-label="Tin nhắn cần soi" placeholder="Ví dụ: Tài khoản của quý khách sẽ bị khóa trong 24h, bấm vào link..."></textarea>
           <div class="chips" id="scam-samples"></div><button type="button" class="link" data-h-click="tab" data-a='["refuse"]'>Muốn từ chối khéo? Lấy câu soạn sẵn</button></div>
-        <div class="panel form" id="scam-out"></div></div></section>
+        <div class="form" id="scam-out"></div></div></details></section>
       <section id="tab-refuse" class="hidden"><div class="panel form narrow"><h2>Từ chối khéo</h2><p class="hint">Chọn thứ họ đang đòi, Mực soạn sẵn câu trả lời. Sửa lại cho hợp giọng của bạn rồi sao chép.</p>
         <div class="grid2"><label class="rng">Họ đòi<select id="refuse-ask" class="pf-in" data-h-change="refuseSet"></select></label><label class="rng">Xưng hô<select id="refuse-you" class="pf-in" data-h-change="refuseSet"><option value="ac">em, anh/chị</option><option value="ban">mình, bạn</option><option value="toi">tôi, anh/chị</option></select></label><label class="rng">Giọng<select id="refuse-firm" class="pf-in" data-h-change="refuseSet"><option value="0">Nhẹ nhàng</option><option value="1">Dứt khoát</option></select></label></div>
         <textarea id="refuse-out" rows="5" class="pf-in" aria-label="Câu trả lời soạn sẵn"></textarea><div><button class="btn btn-main" data-h-click="refuseCopy">Sao chép</button></div></div></section>
-      <section id="tab-call" class="hidden"><div id="call-box"></div></section>
-      <section id="tab-rescue" class="hidden stack"><div class="panel form"><h2>Chuyện gì vừa xảy ra?</h2><div id="rescue-pick" class="chips"></div></div><div class="panel form" id="rescue-box"></div></section>
+      <section id="tab-call" class="hidden wide"><div class="hoi-chat"></div></section>
+      <section id="tab-rescue" class="hidden wide"><div class="hoi-chat"></div></section>
       <section id="tab-link" class="hidden"><div class="panel form narrow"><h2>Làm sạch link trước khi chia sẻ</h2><p class="hint">Link sao chép từ Facebook, TikTok, YouTube thường kèm mã cho biết ai chia sẻ. App gỡ các mã đó.</p>
         <input id="url-cleaner-input" type="url" data-h-input="urlIn" placeholder="Dán link vào đây" class="pf-in" />
         <div class="note"><div class="between"><span class="lbl">Link sạch</span><span id="url-removed-count" class="hint">Đã xóa 0 tham số</span></div><p id="url-cleaner-output" class="break">Chưa có liên kết</p></div>
@@ -501,20 +501,21 @@
   </section>
 </div>
 <div id="pwa-status" role="status"><div class="pwa-copy"><strong id="pwa-title"></strong><small id="pwa-message"></small></div><button id="pwa-install" class="btn btn-sm btn-main" type="button" hidden>Cài đặt</button><button id="pwa-dismiss" class="icon-b" type="button" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<script src="./engine.js?v=11"></script>
-<script src="./cloud-sync.js?v=11"></script>
-<script src="./features.js?v=11"></script>
-<script src="./read.js?v=11"></script>
-<script src="./scam.js?v=11"></script>
-<script src="./brand.js?v=11"></script>
-<script src="./ui.js?v=11"></script>
-<script src="./more.js?v=11"></script>
-<script src="./tools.js?v=11"></script>
-<script src="./send.js?v=11"></script>
-<script src="./docs.js?v=11"></script>
-<script src="./pass.js?v=11"></script>
-<script src="./hoi.js?v=11"></script>
-<script src="./muc.js?v=11"></script>
-<script src="./pwa.js?v=11"></script>
+<script src="./engine.js?v=12"></script>
+<script src="./cloud-sync.js?v=12"></script>
+<script src="./features.js?v=12"></script>
+<script src="./read.js?v=12"></script>
+<script src="./scam.js?v=12"></script>
+<script src="./brand.js?v=12"></script>
+<script src="./ui.js?v=12"></script>
+<script src="./more.js?v=12"></script>
+<script src="./tools.js?v=12"></script>
+<script src="./send.js?v=12"></script>
+<script src="./docs.js?v=12"></script>
+<script src="./pass.js?v=12"></script>
+<script src="./nghe.js?v=12"></script>
+<script src="./hoi.js?v=12"></script>
+<script src="./muc.js?v=12"></script>
+<script src="./pwa.js?v=12"></script>
 </body>
 </html>

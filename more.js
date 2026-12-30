@@ -32,8 +32,7 @@ const PXM = (() => {
   const done = {}; let rk = '';
   function renderRescue(k) {
     if (k) rk = k; const box = gE('rescue-box'); if (!box) return;
-    gE('rescue-pick').innerHTML = Object.entries(RESCUE).map(([i, r]) => `<button class="btn" aria-pressed="${i === rk}" data-h-click="rescue" data-a="${hA([i])}">${r.n}</button>`).join('');
-    if (!rk) { box.innerHTML = '<p class="hint">Chọn chuyện vừa xảy ra ở trên. Mực sẽ xếp việc theo thứ tự nên làm trước.</p>'; return; }
+    if (!rk) return;
     const r = RESCUE[rk], d = done[rk] = done[rk] || new Set(), n = r.s.length;
     box.innerHTML = `<div class="between"><h2>${r.n}</h2><span class="hint">Xong ${d.size}/${n}</span></div><div class="track"><div style="width:${d.size / n * 100}%"></div></div><ol class="resc">${r.s.map((s, i) => `<li class="${d.has(i) ? 'ok' : ''}"><button type="button" class="tickb" role="checkbox" aria-checked="${d.has(i)}" data-h-click="rescueTick" data-a="${hA([i])}" aria-label="${escapeHtml(s.t)}">${svgIcon('check')}</button><div><b>${s.t}</b><p>${s.d}</p>${s.tel ? `<a class="btn btn-sm" href="tel:${s.tel}">Gọi ${s.tel}</a>` : ''}</div></li>`).join('')}</ol><div class="row"><button class="btn btn-sm" data-h-click="rescueCopy">Sao chép danh sách</button></div><p class="hint">Đây là hướng dẫn chung, không thay lời khuyên của ngân hàng, công an hay luật sư. Danh sách này không được lưu lại.</p>`;
   }
@@ -74,7 +73,6 @@ const PXM = (() => {
 
   Object.assign(H, {
     scamShot() { const f = this.files && this.files[0]; this.value = ''; if (f) shot(f); },
-    rescue(e, a) { renderRescue(a[0]); gE('rescue-box').scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' }); },
     rescueTick(e, a) { const d = done[rk]; d.has(a[0]) ? d.delete(a[0]) : d.add(a[0]); renderRescue(); const b = gE('rescue-box').querySelectorAll('.tickb')[a[0]]; if (b) b.focus(); mucMood(d.size === RESCUE[rk].s.length ? 'safe' : 'idle'); },
     rescueCopy() { const r = RESCUE[rk]; navigator.clipboard.writeText(r.n + '\n' + r.s.map((s, i) => `${i + 1}. ${s.t}. ${s.d}`).join('\n')).then(() => showToast('Đã sao chép danh sách.', 'success'), () => showToast('Trình duyệt không cho sao chép.', 'warn')); },
     refuseSet() { rf.ask = gE('refuse-ask').value; rf.you = gE('refuse-you').value; rf.firm = +gE('refuse-firm').value; gE('refuse-out').value = refusal(rf); },
@@ -84,7 +82,7 @@ const PXM = (() => {
     async noteDone(e, a) { vaultHidden = vaultHidden.filter(x => x.id !== a[0]); await persistVaultToStorage(); renderNotes(); showToast('Đã gạch lời nhắc này.', 'success'); },
     easy() { setEasy(!isEasy()); showToast(isEasy() ? 'Đã bật chữ to, dễ đọc.' : 'Đã về cỡ chữ thường.', 'info'); }, easyC() { setEasy(this.checked); }
   });
-  document.addEventListener('pc:tab', e => { if (e.detail === 'rescue') renderRescue(); if (e.detail === 'refuse') renderRefuse(); if (e.detail === 'sent') renderNotes(); });
+  document.addEventListener('pc:tab', e => { if (e.detail === 'refuse') renderRefuse(); if (e.detail === 'sent') renderNotes(); });
   document.addEventListener('pc:view', e => { if (e.detail === 'landing') { rk = ''; for (const k in done) delete done[k]; const i = gE('scam-in'), s = gE('scam-shot-st'); if (i) i.value = ''; if (s) s.textContent = ''; } });
   let easy0 = false; try { easy0 = localStorage.getItem('pclip_easy') === '1'; } catch { } if (easy0) document.documentElement.classList.add('easy');
   addEventListener('DOMContentLoaded', () => { if (gE('easy-on')) gE('easy-on').checked = isEasy(); });

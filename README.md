@@ -23,3 +23,8 @@ Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay
 - `docs.js`: két giấy tờ, mã hóa rồi mới gửi lên kho `privacy-clip-sync`
 - `pass.js`: kiểm tra mật khẩu và Sổ mật khẩu
 - `hoi.js`: Hỏi Mực
+
+## v12
+
+- `nghe.js`: hiểu lời kể người dùng tự gõ (họ là ai, đòi gì, bạn đã lỡ làm gì), chạy trên máy
+- `hoi.js`: Mực đảm nhận cả ba phần của mục Lừa đảo: Hỏi Mực, Đang có người gọi, Lỡ lộ thông tin

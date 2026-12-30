@@ -47,7 +47,7 @@ async function takeImage(file, origin) {
   navigateTo('app'); switchAppTab('studio'); setStep('edit'); await runAutoScan('all');
 }
 document.addEventListener('pc:regions', lensUi); document.addEventListener('pc:purpose', purposeUi);
-window.openImageFileDirectlyInStudio = f => { if (curTab === 'scam' && document.body.dataset.view === 'app') return PXM.shot(f); return takeImage(f, 'paste-drop'); };
+window.openImageFileDirectlyInStudio = f => { if (PXH.inline && document.body.dataset.view === 'app') return MUC.takeFile(f); return takeImage(f, 'paste-drop'); };
 // ---- Khách dùng thử: hỏi tên để gọi, không bắt buộc, chỉ lưu trên máy này ----
 function askGuestName() {
   if (currentUser !== 'demo') return;

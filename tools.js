@@ -2,7 +2,7 @@
 const PXT = (() => {
   const S = () => studioState, esc = t => escapeHtml(String(t));
 
-  // ================= 1. ĐANG CÓ NGƯỜI GỌI =================
+  // ================= 1. CUỘC GỌI, TIN NHẮN LẠ: bộ quy tắc, Mực dùng trong hoi.js =================
   const WHO = {
     ca: ['Công an, tòa án', 'Công an thật gửi giấy mời hoặc gặp trực tiếp. Họ không lấy lời khai, không đòi tiền qua điện thoại.'],
     nh: ['Ngân hàng, ví điện tử', 'Ngân hàng thật không bao giờ hỏi mã OTP hay mật khẩu, kể cả khi họ gọi trước cho bạn.'],
@@ -27,21 +27,13 @@ const PXT = (() => {
   };
   const call = { who: '', ask: new Set() };
   function judge(who, ask) {
-    const a = [...ask], s = a.reduce((n, k) => n + ASK[k][1], 0), hard = a.some(k => ASK[k][1] >= 4) || s >= 5 || (['ca', 'nn', 'qua', 'viec'].includes(who) && a.some(k => ['tien', 'zalo'].includes(k)));
+    const a = [...ask], s = a.reduce((n, k) => n + ASK[k][1], 0), hard = a.some(k => ASK[k][1] >= 4) || s >= 5 || (['ca', 'nn', 'qua', 'viec'].includes(who) && a.some(k => ['tien', 'zalo'].includes(k))) || (who === 'ca' && ask.has('gap'));
     if (hard) return { lv: 3, t: 'Cúp máy ngay', d: who === 'than' ? 'Dù giọng rất giống. Cúp máy rồi tự gọi vào số cũ của người đó.' : 'Đây là kiểu lừa đảo rất phổ biến. Không cần giải thích hay xin lỗi.' };
     if (who === 'than' && ask.has('tien')) return { lv: 3, t: 'Dừng lại, gọi lại số cũ', d: 'Cúp máy, tự bấm số bạn vẫn lưu của người đó. Hỏi một chuyện chỉ hai người biết.' };
     if (who === 'ship' && ask.has('tien')) return { lv: 3, t: 'Đừng chuyển khi chưa cầm hàng', d: 'Nhờ người nhà nhận giúp, hoặc hẹn giao lại lúc bạn ở nhà.' };
     if (s >= 2) return { lv: 2, t: 'Cẩn thận, cúp máy rồi tự gọi lại', d: 'Tự tìm số chính thức. Đừng gọi lại số vừa gọi cho bạn.' };
     return { lv: 1, t: 'Chưa thấy dấu hiệu lừa đảo', d: 'Nghe tiếp cũng được, nhưng đừng đọc mã, đừng chuyển tiền và đừng cài gì.' };
   }
-  function renderCall() {
-    const box = gE('call-box'); if (!box) return; const pick = (o, on, h) => Object.entries(o).map(([k, v]) => `<button type="button" class="cpick" aria-pressed="${on(k)}" data-h-click="${h}" data-a="${hA([k])}">${v[0]}</button>`).join('');
-    const j = call.who || call.ask.size ? judge(call.who, call.ask) : null, a = [...call.ask].sort((x, y) => ASK[y][1] - ASK[x][1]), hurt = a.map(k => ASK[k][3]).find(Boolean) || 'tien';
-    box.innerHTML = `<div class="panel form"><h2>Họ nói họ là ai?</h2><div class="cgrid">${pick(WHO, k => k === call.who, 'callWho')}</div><h2>Họ đòi bạn làm gì?</h2><div class="cgrid">${pick(ASK, k => call.ask.has(k), 'callAsk')}</div></div>
-      <div class="call-side"><div class="call-out v${j ? j.lv : 0}" id="call-out" aria-live="assertive">${j ? `<b class="big">${j.t}</b><p>${j.d}</p>${a.length ? `<div class="sayit"><small>Nói lại đúng câu này</small><q>${ASK[a[0]][2]}</q></div>` : ''}` : '<b class="big">Bật loa ngoài, rồi bấm theo những gì bạn nghe thấy</b><p>Privex không nghe cuộc gọi và không biết ai đang gọi. Mục này dùng được cả khi mất mạng.</p>'}</div>${j ? `<div class="panel call-more"><p class="only-m">${j.d}</p>${call.who ? `<p><b>Nên biết:</b> ${WHO[call.who][1]}</p>` : ''}<div class="row"><button type="button" class="btn btn-main" data-h-click="callDone">Tôi đã cúp máy</button>${j.lv > 1 ? `<button type="button" class="btn" data-h-click="callHurt" data-a="${hA([hurt])}">Tôi lỡ làm theo rồi</button>` : ''}</div></div>` : ''}</div>`;
-    mucMood(j ? (j.lv > 2 ? 'alert' : j.lv > 1 ? 'think' : 'safe') : 'listen');
-  }
-
   // ================= 2. MẬT KHẨU =================
   const WORDS = 'an bao bap bay beo bien binh bong buom cam canh cao cat cau cay chanh chao chay chim cho chuoi chuong coi com cong cua cuoi dan dao dat dau den deo dep dieu doi don dong dua duong gach gao gau ghe gio giay goi gom gung hai hanh hat hau heo hoa hong hop hue huong keo khe khoai khoi kim kinh la lac lan lanh lau lem len lieu long lua luoi lung luoc mai man mang mat may men mep mia mieng mit moc moi mong mua muoi muop muong nai nam nang nau nen ngan ngo ngoc ngoi ngon ngot ngu nhan nhay nhim nho nhung no non nong nui nuoc nuong oi on ong ot phao phim pho phong qua quat quay que quyt ran rau reo rung ruou sach san sao sau sen soi son song sua sung suoi tam tan tao tau tay the thang thap thi thia thit tho thong thu thuyen tim tinh tia toi tom trai trang tranh trau tre treo tro trong tron tru trung tu tua tuoi tuyet uom vai vang ve vi vit vo voi vong vua vuon xanh xe xep xoai xoi xua yen banh bun chien chum co dam den dia dinh doc duoi gac ga giua ho hoc kem khan khoe kien lat lien linh lop luon me mo mun nang net nghe ngua nhan nhat nhe nhu noi nuoi pha phan phuong quan quen reu ro ron sang say som tac ta tai tap thay them thoi tiec tin toc to tram tuong tuong ut vach van vat ven vui vun xa xay xinh xuan xuong'.split(' ');
   const W = [...new Set(WORDS)], rnd = n => { const u = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(u); while (u[0] >= lim); return u[0] % n; };
@@ -155,8 +147,6 @@ const PXT = (() => {
   // ================= nối nút =================
   let who = '';
   Object.assign(H, {
-    callWho(e, a) { call.who = call.who === a[0] ? '' : a[0]; renderCall(); refocus('callWho', a[0]); callShow(); }, callAsk(e, a) { call.ask.has(a[0]) ? call.ask.delete(a[0]) : call.ask.add(a[0]); renderCall(); refocus('callAsk', a[0]); callShow(); },
-    callDone() { call.who = ''; call.ask.clear(); renderCall(); window.scrollTo(0, 0); showToast('Tốt lắm. Giờ tự gọi số chính thức nếu bạn muốn kiểm tra lại.', 'success'); }, callHurt(e, a) { switchAppTab('rescue'); PXM.renderRescue(a[0]); },
     async callNow() { if (!currentUser) await loginDemoAccount(); navigateTo('app'); switchAppTab('call'); },
     pwCheck(e) { if (e) e.preventDefault(); check(); }, pwEye() { const i = gE('pw-in'); i.type = i.type === 'password' ? 'text' : 'password'; this.textContent = i.type === 'password' ? 'Hiện' : 'Ẩn'; }, pwTyping() { gE('pw-out').innerHTML = ''; pwRun++; },
     pwKind(e, a) { gen.kind = a[0]; gen.val = make(); renderPass(); }, pwNew() { gen.val = make(); renderPass(); }, pwCopy() { navigator.clipboard.writeText(gen.val).then(() => showToast('Đã sao chép. Dán vào chỗ đổi mật khẩu rồi để máy nhớ hộ.', 'success'), () => showToast('Trình duyệt không cho sao chép. Hãy bôi đen rồi chép tay.', 'warn')); },
@@ -165,12 +155,11 @@ const PXT = (() => {
     vaultShow(e, a) { const c = this.closest('.vi').querySelector('code'), on = c.dataset.on === '1', v = vaultItems.find(x => x.id === a[0]); if (!v) return; c.dataset.on = on ? '' : '1'; c.textContent = on ? veil(v) : v.value; this.textContent = on ? 'Xem' : 'Ẩn'; if (!on) setTimeout(() => { if (c.isConnected && c.dataset.on === '1') { c.dataset.on = ''; c.textContent = veil(v); this.textContent = 'Xem'; } }, 12000); }
   });
   function refocus(h, k) { const b = [...document.querySelectorAll(`[data-h-click="${h}"]`)].find(x => x.dataset.a && JSON.parse(x.dataset.a)[0] === k); if (b) b.focus({ preventScroll: true }); }
-  function callShow() { const o = gE('call-out'); if (o && matchMedia('(max-width: 860px)').matches) return; }
   const veil = v => { const s = String(v.value || ''), n = s.replace(/\D/g, '').length; if (n >= 6 && n >= s.length * .6) return s.slice(0, 2) + '•'.repeat(Math.max(4, s.length - 5)) + s.slice(-3); const w = s.split(' '); return w.length > 1 ? w[0] + ' ' + '•••• '.repeat(Math.min(3, w.length - 1)).trim() : s.slice(0, 1) + '••••'; };
-  document.addEventListener('pc:tab', e => { if (e.detail === 'call') renderCall(); if (e.detail === 'pass') renderPass(); else pwClear(); });
+  document.addEventListener('pc:tab', e => { if (e.detail === 'pass') renderPass(); else pwClear(); });
   document.addEventListener('pc:view', e => { if (e.detail !== 'app') { pwClear(); gen.val = ''; call.who = ''; call.ask.clear(); if (cam.el) camClose(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && cam.el) camClose(); });
   addEventListener('DOMContentLoaded', () => { bindTap(); const m = new URLSearchParams(location.search).get('mo'); if (['goi', 'chup', 'tra', 'soi'].includes(m)) { history.replaceState(null, '', location.pathname); setTimeout(async () => { if (!currentUser) await loginDemoAccount(); navigateTo('app'); if (m === 'chup') camOpen(); else switchAppTab({ goi: 'call', tra: 'sent', soi: 'scam' }[m]); }, 400); } });
-  return { judge, WHO, ASK, call, renderCall, make, local, leaked, check, renderPass, pwClear, camOpen, camClose, cam, takeCanvas, straighten, usePre, docType, tapWord, leftHtml, leftBind, veil, W };
+  return { judge, WHO, ASK, call, make, local, leaked, check, renderPass, pwClear, camOpen, camClose, cam, takeCanvas, straighten, usePre, docType, tapWord, leftHtml, leftBind, veil, W };
 })();
 window.PXT = PXT;
