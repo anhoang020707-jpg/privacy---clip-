@@ -7,6 +7,7 @@ const PCF = (() => {
     { id: 'vieclam', name: 'Xin việc, nộp hồ sơ', to: 'Nhà tuyển dụng', keep: ['name', 'phone', 'email', 'face', 'dob'], hide: 'Số CCCD, địa chỉ nhà, tài khoản', show: 'Họ tên, liên hệ, ngày sinh', note: 'Để hở tên và cách liên hệ. Số CCCD chỉ nên đưa khi đã nhận việc.' },
     { id: 'chuyenkhoan', name: 'Chứng minh đã chuyển tiền', to: 'Người bán, bạn bè', keep: ['name', 'salary', 'dob'], hide: 'Số tài khoản, số điện thoại, mã QR', show: 'Tên, số tiền, ngày giờ', note: 'Để hở tên, số tiền, ngày. Người nhận nên tự kiểm tra tài khoản, vì ảnh chụp có thể bị làm giả.' },
     { id: 'hotro', name: 'Nhờ hỗ trợ, khiếu nại', to: 'Tổng đài, cửa hàng', keep: ['order'], hide: 'Tất cả trừ mã đơn', show: 'Mã đơn hàng', note: 'Chỉ để hở mã đơn để họ tra cứu.' }
+    , { id: 'khac', name: 'Khác', to: 'Bạn tự nhập', keep: [], hide: 'Những phần bạn không tích', show: 'Những phần bạn tích', note: 'Bạn tự chọn phần để hở.' }
   ];
   const byId = id => PURPOSES2.find(p => p.id === id) || PURPOSES2[0];
   const st = { purpose: 'mxh', user: false };

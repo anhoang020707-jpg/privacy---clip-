@@ -41,3 +41,7 @@ Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay
 - Bỏ khóa AI, quét ảnh bằng AI ngoài, sao lưu két, đổi Gmail và kiểu che mặc định trong hồ sơ.
 - Két hỏi lại mật khẩu mỗi lần vào.
 - Quên mật khẩu: nút dưới ô mật khẩu, tự gửi mã, chỉ cho Gmail đã đăng ký; phải xác nhận việc xóa Két.
+
+## v16
+- Che ảnh: bỏ khung cuộn riêng, che/bỏ che hàng loạt, thêm mục đích "Khác".
+- Che văn bản: chọn che từng chỗ, mở thêm Word, tải ra TXT, CSV, Word, PDF (extra.js).

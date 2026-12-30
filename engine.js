@@ -2302,7 +2302,7 @@ async function detectSensitiveTextOCR(canvas) {
       if (!raw.trim()) {
         document.getElementById('text-highlight-preview').innerHTML = '<span class="text-slate-500 italic">Chưa có nội dung...</span>';
         document.getElementById('text-sanitized-output').value = '';
-        document.getElementById('text-pii-count').textContent = '0';
+        document.getElementById('text-pii-count').textContent = '0'; window._textMatches = [];
         document.getElementById('text-entities-breakdown').innerHTML = '<p class="text-slate-500 italic">Nhập văn bản bên trái để xem phân tích chi tiết.</p>';
         return;
       }
@@ -2350,6 +2350,7 @@ async function detectSensitiveTextOCR(canvas) {
         }
       }
 
+      cleanMatches.forEach(m => { m.off = PXO.isOff(m); }); window._textMatches = cleanMatches;
       // Render highlight HTML & bản văn bản đã che
       let hlHtml = '';
       let sanitized = '';
@@ -2357,10 +2358,10 @@ async function detectSensitiveTextOCR(canvas) {
       cleanMatches.forEach(m => {
         hlHtml += escapeHtml(raw.slice(cursor, m.start));
         sanitized += raw.slice(cursor, m.start);
-        const cls = m.isVault ? 'pii-hl-vault' : m.isNer ? 'pii-hl-ner' : 'pii-hl';
+        const cls = m.off ? 'pii-hl-off' : m.isVault ? 'pii-hl-vault' : m.isNer ? 'pii-hl-ner' : 'pii-hl';
         const clk = m.isNer ? ` data-h-click="h27" data-a="${hA([m.nerIdx])}"` : '';
         hlHtml += `<span class="${cls}"${clk} title="${escapeHtml(m.label)}${m.isNer ? ' — bấm để thêm vào Vault' : ''}">${escapeHtml(m.text)}</span>`;
-        sanitized += maskSingleToken(m.text, m.label, mode);
+        sanitized += m.off ? m.text : maskSingleToken(m.text, m.label, mode);
         cursor = m.end;
       });
       hlHtml += escapeHtml(raw.slice(cursor));
@@ -2368,13 +2369,10 @@ async function detectSensitiveTextOCR(canvas) {
 
       document.getElementById('text-highlight-preview').innerHTML = hlHtml;
       document.getElementById('text-sanitized-output').value = sanitized;
-      document.getElementById('text-pii-count').textContent = cleanMatches.length;
-      window._lastText = { mode, len: raw.length, matches: cleanMatches.map(m => ({ cat: m.cat, label: m.label })) };
+      document.getElementById('text-pii-count').textContent = cleanMatches.filter(m => !m.off).length;
+      window._lastText = { mode, len: raw.length, matches: cleanMatches.filter(m => !m.off).map(m => ({ cat: m.cat, label: m.label })) };
 
-      const breakdown = document.getElementById('text-entities-breakdown');
-      breakdown.innerHTML = cleanMatches.length
-        ? cleanMatches.map(m => `<div class="flex justify-between items-center p-2 rounded-lg bg-white/[0.03] border hairline"><span class="text-slate-300">${escapeHtml(m.label)}</span><code class="text-rose-300 font-mono">${escapeHtml(m.text)}</code></div>`).join('')
-        : '<p class="text-emerald-400">✓ Văn bản sạch, không phát hiện thông tin nhạy cảm.</p>';
+      PXO.list(document.getElementById('text-entities-breakdown'), cleanMatches); PXO.label();
     }
 
     function generateSafeRewrite() {
@@ -2398,26 +2396,7 @@ async function detectSensitiveTextOCR(canvas) {
 
     async function handleDocumentFileUpload(e) {
       const file = e.target.files?.[0];
-      if (!file) return;
-      window._textSource = file.name;
-      if (file.name.toLowerCase().endsWith('.pdf') && window.pdfjsLib) {
-        const buf = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ isEvalSupported: false, data: buf }).promise;
-        let fullText = '';
-        for (let p = 1; p <= Math.min(pdf.numPages, 15); p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          fullText += content.items.map(i => i.str).join(' ') + '\n';
-        }
-        document.getElementById('text-scanner-input').value = fullText.trim();
-        analyzeTextRealtime();
-        showToast(`Đã trích xuất văn bản từ ${pdf.numPages} trang PDF!`, 'success');
-      } else {
-        const text = await file.text();
-        document.getElementById('text-scanner-input').value = text;
-        analyzeTextRealtime();
-        showToast(`Đã nạp tệp "${file.name}" thành công!`, 'success');
-      }
+      if (file) { await PXO.load(file); e.target.value = ''; }
     }
 
     function cleanTrackingUrl() {

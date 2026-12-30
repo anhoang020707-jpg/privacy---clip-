@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./app.css?v=15" />
+  <link rel="stylesheet" href="./app.css?v=16" />
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
@@ -281,7 +281,7 @@
           <div class="pick">
             <h2>Bạn định gửi ảnh cho ai?</h2>
             <p class="hint">App chỉ để hở phần nơi nhận thật sự cần. Đổi lại lúc nào cũng được.</p>
-            <div id="purpose-grid" class="purposes" role="radiogroup" aria-label="Mục đích gửi ảnh"></div>
+            <div id="purpose-grid" class="purposes" role="radiogroup" aria-label="Mục đích gửi ảnh"></div><div id="khac-start" class="khac"></div>
           </div>
           <div class="pick-r"><label class="drop" id="studio-drop">
             <span class="drop-ic"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg></span>
@@ -322,13 +322,13 @@
           </div>
 
           <div class="panel-col">
-            <div class="purpose-now"><span class="lbl">Gửi cho</span><select id="purpose-select" data-h-change="purposeSel" class="pf-in" aria-label="Mục đích gửi ảnh"></select><p id="purpose-note" class="hint"></p></div>
+            <div class="purpose-now"><span class="lbl">Gửi cho</span><select id="purpose-select" data-h-change="purposeSel" class="pf-in" aria-label="Mục đích gửi ảnh"></select><p id="purpose-note" class="hint"></p><div id="khac-edit" class="khac"></div></div>
             <div class="ptabs" role="tablist">
               <button data-p="vung" data-h-click="ptab" data-a='["vung"]'>Vùng che <span id="region-count" class="count">0</span></button>
               <button data-p="soi" data-h-click="ptab" data-a='["soi"]'>Soi như kẻ xấu</button>
               <button data-p="kieu" data-h-click="ptab" data-a='["kieu"]'>Nâng cao</button>
             </div>
-            <div class="pbody" data-p="vung"><div id="risk-summary" class="risk"></div><div id="regions-list" class="regions"></div>
+            <div class="pbody" data-p="vung"><div id="risk-summary" class="risk"></div><div id="reg-bulk"></div><div id="regions-list" class="regions"></div>
               <button class="link" data-h-click="h107">Xóa hết vùng che</button></div>
             <div class="pbody" data-p="soi" hidden><p class="hint">Từ những gì còn hở, người lạ ghép được các chuyện sau.</p><div id="lens-box"></div></div>
             <div class="pbody" data-p="kieu" hidden>
@@ -397,7 +397,7 @@
       <section id="tab-text" class="hidden">
         <div class="two">
           <div class="panel form">
-            <div class="between"><h2>Dán văn bản cần che</h2><label class="btn btn-sm">Mở file TXT, CSV, PDF<input type="file" accept=".txt,.csv,.pdf" data-h-change="docUp" class="hidden" /></label></div>
+            <div class="between"><h2>Dán văn bản cần che</h2><label class="btn btn-sm">Mở file TXT, CSV, Word, PDF<input type="file" accept=".txt,.csv,.pdf,.docx" data-h-change="docUp" class="hidden" /></label></div>
             <textarea id="text-scanner-input" rows="8" data-h-input="textIn" placeholder="Dán tin nhắn, email hoặc hợp đồng vào đây" class="pf-in"></textarea>
             <details class="fold"><summary>Thử với mẫu có sẵn</summary><div id="text-sample-chips" class="chips"></div><p id="text-sample-hint" class="hint"></p></details>
             <div class="between"><span class="lbl">Tìm thấy <strong id="text-pii-count">0</strong> chỗ nhạy cảm</span>
@@ -409,7 +409,7 @@
           <div class="panel form">
             <h2>Bản an toàn để gửi</h2>
             <textarea id="text-sanitized-output" aria-label="Bản an toàn để gửi" rows="8" readonly class="pf-in"></textarea>
-            <div class="row"><button class="btn btn-main" data-h-click="textCopy">Sao chép</button><button class="btn" data-h-click="textRewrite">Viết lại cho gọn</button></div>
+            <div class="row"><button class="btn btn-main" data-h-click="textCopy">Sao chép</button><button type="button" id="text-dl" class="btn btn-main">Tải file .txt</button><button class="btn" data-h-click="textRewrite">Viết lại cho gọn</button></div>
             <h3>Đã tìm thấy</h3><div id="text-entities-breakdown"><p class="hint">Dán văn bản để xem.</p></div>
           </div>
         </div>
@@ -494,22 +494,23 @@
   </section>
 </div>
 <div id="pwa-status" role="status"><div class="pwa-copy"><strong id="pwa-title"></strong><small id="pwa-message"></small></div><button id="pwa-install" class="btn btn-sm btn-main" type="button" hidden>Cài đặt</button><button id="pwa-dismiss" class="icon-b" type="button" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<script src="./engine.js?v=15"></script>
-<script src="./cloud-sync.js?v=15"></script>
-<script src="./features.js?v=15"></script>
-<script src="./read.js?v=15"></script>
-<script src="./scam.js?v=15"></script>
-<script src="./brand.js?v=15"></script>
-<script src="./ui.js?v=15"></script>
-<script src="./more.js?v=15"></script>
-<script src="./tools.js?v=15"></script>
-<script src="./send.js?v=15"></script>
-<script src="./docs.js?v=15"></script>
-<script src="./pass.js?v=15"></script>
-<script src="./nghe.js?v=15"></script>
-<script src="./kien.js?v=15"></script>
-<script src="./hoi.js?v=15"></script>
-<script src="./muc.js?v=15"></script>
-<script src="./pwa.js?v=15"></script>
+<script src="./engine.js?v=16"></script>
+<script src="./cloud-sync.js?v=16"></script>
+<script src="./features.js?v=16"></script>
+<script src="./read.js?v=16"></script>
+<script src="./scam.js?v=16"></script>
+<script src="./brand.js?v=16"></script>
+<script src="./ui.js?v=16"></script>
+<script src="./more.js?v=16"></script>
+<script src="./tools.js?v=16"></script>
+<script src="./send.js?v=16"></script>
+<script src="./docs.js?v=16"></script>
+<script src="./pass.js?v=16"></script>
+<script src="./nghe.js?v=16"></script>
+<script src="./kien.js?v=16"></script>
+<script src="./hoi.js?v=16"></script>
+<script src="./extra.js?v=16"></script>
+<script src="./muc.js?v=16"></script>
+<script src="./pwa.js?v=16"></script>
 </body>
 </html>

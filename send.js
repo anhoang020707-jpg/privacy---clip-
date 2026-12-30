@@ -15,7 +15,7 @@ const PXG = (() => {
   function newCopy(from) {
     const w = S().watermark || {};
     return {
-      n: ++seq, to: '', why: from ? from.why : '', preset: from ? from.preset : '', style: from ? from.style : '',
+      n: ++seq, to: !from && seq === 1 && PCF.st.purpose === 'khac' ? (PCF.st.otherName || '') : '', why: from ? from.why : '', preset: from ? from.preset : '', style: from ? from.style : '',
       hid: from ? from.hid : true,
       wm: from ? { ...from.wm } : { on: !!w.enabled, text: w.enabled && w.text ? w.text : WM_TEXT, pos: 'tile', op: 22, size: 3, color: '#ffffff' },
       regs: from ? from.regs.map(r => ({ ...r })) : clone(), sel: null, draw: matchMedia('(pointer:fine)').matches, el: null
