@@ -119,8 +119,9 @@ const PXH = (() => {
   }
   function answer(raw, t) {
     if (context(t)) return true;
+    if (know(t, true)) return true;
     if (MUC.leakIn(t)) return false;
-    if (follow(t, raw) || feature(t)) return true;
+    if (follow(t, raw) || feature(t) || know(t)) return true;
     // kể lại chuyện bằng lời: "có người gọi bảo tôi…"
     if (PXN.story(t) && !/\b(che|anh nay|tai anh)\b/.test(t) && hear(t)) return true;
     if (/\b(co (nguoi|ai|so)|ho|no|ben kia)\b.{0,16}\b(goi|nhan|bao|keu|yeu cau|doi|gui)\b/.test(t) && !/\b(che|anh nay|tai anh)\b/.test(t)) { scam(raw); return true; }
@@ -179,6 +180,14 @@ const PXH = (() => {
     [/bao (lua dao|cong an|cao) (o dau|the nao|sao|cho ai)|to (cao|giac) .{0,16}(dau|sao|the nao)/, 'Báo số lừa đảo: gọi 156 hoặc nhắn tới 5656, miễn phí. Đã mất tiền hoặc bị đe dọa: tới công an phường, xã gần nhất, hoặc dùng mục Tố giác tội phạm trong VNeID. Nhớ giữ lại tin nhắn và biên lai.'],
     [/(cup may|khong nghe) .{0,20}(co sao|bi (bat|phat|gi)|duoc khong)|so .{0,14}bi bat/, 'Cúp máy không phạm luật gì cả. Công an thật cần làm việc sẽ gửi giấy mời hoặc gặp trực tiếp, không bắt ai qua điện thoại.']
   ];
+  // Lời giải thích kỹ (kien.js)
+  function explain(k) {
+    const q = PXB.BY[k]; if (!q) return false; talk = null;
+    const d = say(`${q[1]}\n${q[3]}`, q[4].filter(x => PXB.BY[x]).map(x => [PXB.BY[x][1], () => explain(x)]), 'calm', true);
+    if (d) { d.classList.add('giai'); head(d); top(d); } return true;
+  }
+  // Câu hỏi để biết: trả lời bằng lời giải thích. strong = hỏi rõ ràng, xét trước cả "đã lỡ làm gì"
+  const know = (t, strong) => { if (!(strong ? PXB.strong(t) : PXB.asking(t))) return false; const k = PXB.find(t); return k ? explain(k) : false; };
   // Nghe một câu kể: cập nhật "họ là ai, họ đòi gì" rồi kết luận
   function hear(t) {
     const r = PXN.told(t); if (!r.who && !r.ask.length) return false;
@@ -192,8 +201,10 @@ const PXH = (() => {
     if (!curMode) return false; const hosts = PCF.hosts(raw).length, me = /\b(toi|minh)\b/.test(t), pasted = !PXN.story(t) && !me && (hosts || raw.length > 90 || /\n/.test(raw));
     if (pasted) { scam(raw); return true; }
     if (/^(mo|vao|den|xem|che|tai|quet|khoa man|dang xuat|chu to|bat chu|tat chu|cat|luu)\b|tu choi|doi giong/.test(t) && !PXN.story(t)) return false;
+    if (know(t, true)) return true;
     const d = PXN.did(t); if (d.list.length) { rescue(d.list); return true; } if (d.some) { hurt([...call.ask].map(x => PXT.ASK[x][3]).filter(Boolean)); return true; }
     const f = FAQ.find(([re]) => re.test(t)); if (f) { say(f[1], null, 'calm', true); return true; }
+    if (know(t)) return true;
     if (follow(t, raw)) return true;
     if (/(da|vua) (cup|tat|ngat) (may|roi)|cup (may )?roi/.test(t)) { bye(); return true; }
     if (/(co phai|la|co) (la )?(lua|that)( dao)?( khong)?|tin duoc khong/.test(t)) { if (call.ask.size) { verdict(); return true; } if (last && last.type === 'scam') { scam(last.text); return true; } }
@@ -227,6 +238,6 @@ const PXH = (() => {
   document.addEventListener('pc:tab', e => place(e.detail));
   document.addEventListener('pc:view', e => { if (e.detail !== 'app') { talk = last = null; reset(); place(''); } });
   Object.assign(H, { hoiSoi() { say('Dán tin nhắn vào ô bên dưới rồi bấm Gửi, hoặc gửi mình ảnh chụp màn hình.', [['Chọn ảnh chụp', () => gE('muc-file').click()]], 'sniff', true); gE('muc-in').focus({ preventScroll: true }); } });
-  return { scam, dialog, answer, triage, unsure, rescue, pickRescue, quiet, place, replies, get inline() { return curHost; } };
+  return { scam, dialog, answer, explain, triage, unsure, rescue, pickRescue, quiet, place, replies, get inline() { return curHost; } };
 })();
 window.PXH = PXH;

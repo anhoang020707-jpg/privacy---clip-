@@ -28,3 +28,7 @@ Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay
 
 - `nghe.js`: hiểu lời kể người dùng tự gõ (họ là ai, đòi gì, bạn đã lỡ làm gì), chạy trên máy
 - `hoi.js`: Mực đảm nhận cả ba phần của mục Lừa đảo: Hỏi Mực, Đang có người gọi, Lỡ lộ thông tin
+
+## v13
+
+- `kien.js`: lời giải thích kỹ cho các câu hay hỏi về lừa đảo, chạy trên máy
