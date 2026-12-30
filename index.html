@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./app.css?v=14" />
+  <link rel="stylesheet" href="./app.css?v=15" />
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" integrity="sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F" crossorigin="anonymous"></script>
@@ -150,7 +150,6 @@
             <tr><td>Két và hồ sơ</td><td>Mã hóa trên máy bạn rồi mới đồng bộ</td><td>Không, chỉ mật khẩu của bạn mở được</td></tr>
             <tr><td>Gmail đăng ký</td><td>Máy chủ đăng nhập</td><td>Có, cần để gửi mã khi quên mật khẩu</td></tr>
             <tr><td>Tên đăng nhập, số lượt quét, điểm</td><td>Máy chủ, không mã hóa</td><td>Có</td></tr>
-            <tr><td>Ảnh gửi cho AI ngoài</td><td>Chỉ khi bạn tự bật và bấm đồng ý</td><td>Không qua chúng tôi, đi thẳng tới Google</td></tr>
           </tbody>
         </table>
       </div>
@@ -162,7 +161,7 @@
       <div class="faq">
         <details><summary>App có chắc chắn tìm được hết không?</summary><p>Không. Chữ mờ, chữ viết tay hoặc ảnh nghiêng có thể bị bỏ sót. Vì vậy app luôn cho bạn xem lại ảnh trước khi tải và nhắc phần chưa quét được.</p></details>
         <details><summary>Vì sao nên bôi đen thay vì làm mờ?</summary><p>Làm mờ giữ lại một phần hình dạng chữ số nên đôi khi đoán lại được. Bôi đen xóa hẳn điểm ảnh gốc, không còn gì để khôi phục.</p></details>
-        <details><summary>Quên mật khẩu thì sao?</summary><p>Bạn đặt lại qua mã 6 số gửi về Gmail. Két được mã hóa bằng mật khẩu cũ nên sẽ bị xóa, hãy sao lưu két nếu nó quan trọng.</p></details>
+        <details><summary>Quên mật khẩu thì sao?</summary><p>Bạn đặt lại qua mã 6 số gửi về Gmail. Két được mã hóa bằng mật khẩu cũ nên giấy tờ trong đó sẽ bị xóa. Hãy nhớ kỹ mật khẩu và giữ bản gốc giấy tờ quan trọng.</p></details>
         <details><summary>Dùng khi không có mạng được không?</summary><p>Được, sau khi bạn đã mở app và quét ít nhất một lần lúc có mạng để tải bộ nhận diện.</p></details>
         <details><summary>App có chống được virus trên máy tôi không?</summary><p>Không. Nếu máy đã nhiễm phần mềm độc hại, nó có thể xem màn hình của bạn. Hãy cập nhật máy và chỉ cài ứng dụng từ nguồn chính thức.</p></details>
       </div>
@@ -185,7 +184,7 @@
     <div class="tabs3" role="tablist">
       <button type="button" id="auth-tab-login" data-h-click="authMode" data-a='["login"]'>Đăng nhập</button>
       <button type="button" id="auth-tab-register" data-h-click="authMode" data-a='["register"]'>Đăng ký</button>
-      <button type="button" id="auth-tab-recover" data-h-click="authMode" data-a='["recover"]'>Quên mật khẩu</button>
+      <button type="button" id="auth-tab-recover" hidden data-h-click="authMode" data-a='["recover"]'>Quên mật khẩu</button>
     </div>
     <div id="auth-compat" class="hidden note note-warn">Trình duyệt đang chặn mã hóa an toàn. Hãy mở trang bằng https.</div>
     <div id="auth-lockout-banner" class="hidden note note-bad">Nhập sai 5 lần nên tạm khóa. Thử lại sau <span id="auth-lockout-sec">30</span> giây.</div>
@@ -196,7 +195,7 @@
       <div><label for="login-pass" class="lbl">Mật khẩu</label>
         <div class="pw"><input id="login-pass" type="password" autocomplete="current-password" data-h-keyup="capsLogin" class="pf-in" /><button type="button" data-h-click="showPw" data-a='["login-pass"]'>Hiện</button></div>
         <p id="login-caps" class="hidden hint warn">Caps Lock đang bật</p></div>
-      <div class="between"><label class="check"><input id="login-remember" type="checkbox" checked />Nhớ Gmail trên máy này</label></div>
+      <div class="between"><label class="check"><input id="login-remember" type="checkbox" checked />Nhớ Gmail trên máy này</label><button type="button" class="link" data-h-click="forgot">Quên mật khẩu?</button></div>
       <p id="login-err" class="hidden auth-err"></p>
       <button id="login-btn" type="submit" class="btn btn-main btn-big btn-full">Đăng nhập</button>
     </form>
@@ -221,26 +220,22 @@
 
     <div id="form-recover" class="hidden form">
       <div class="note note-warn">Két được mã hóa bằng mật khẩu cũ nên <b>sẽ bị xóa</b> khi đặt lại. Tên và ảnh đại diện chỉ giữ được trên máy đã từng đăng nhập.</div>
-      <div class="tabs2"><button type="button" id="rec-tab-mail" data-h-click="recTab" data-a='["mail"]'>Qua Gmail</button><button type="button" id="rec-tab-code" data-h-click="recTab" data-a='["code"]'>Mã khôi phục</button></div>
+      <button type="button" class="link" data-h-click="authMode" data-a='["login"]'>Quay lại đăng nhập</button>
       <div id="rec-mail-box">
         <form id="fp-step1" class="form" novalidate data-h-submit="fpSend">
           <div><label for="fp-user" class="lbl">Gmail</label><input id="fp-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="tenban@gmail.com" class="pf-in" /></div>
           <p id="fp-err-1" class="hidden auth-err"></p>
           <button id="fp-send-btn" type="submit" class="btn btn-main btn-big btn-full">Gửi mã 6 số về Gmail</button></form>
         <form id="fp-step2" class="hidden form" novalidate data-h-submit="fpVerify">
-          <div class="note">Đã gửi mã 6 số tới <b id="fp-mail-mask"></b>. Không thấy thư thì xem mục Spam.</div>
+          <div class="note">Nếu Gmail này đã đăng ký, mã đã được gửi tới <b id="fp-mail-mask"></b>. Không thấy thư thì xem mục Spam.</div>
           <div><label for="fp-otp" class="lbl">Mã 6 số</label><input id="fp-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="pf-in otp" /></div>
           <div><label for="fp-new-pass" class="lbl">Mật khẩu mới</label><div class="pw"><input id="fp-new-pass" type="password" autocomplete="new-password" class="pf-in" /><button type="button" data-h-click="showPw" data-a='["fp-new-pass"]'>Hiện</button></div></div>
+          <label class="check"><input id="fp-ack" type="checkbox" /><span>Tôi hiểu giấy tờ trong Két sẽ bị xóa khi đặt lại mật khẩu</span></label>
           <p id="fp-err-2" class="hidden auth-err"></p>
           <button id="fp-verify-btn" type="submit" class="btn btn-main btn-big btn-full">Đặt lại mật khẩu</button>
           <div class="between"><button type="button" id="fp-resend" class="link" data-h-click="fpSend" disabled>Gửi lại mã</button><button type="button" class="link" data-h-click="fpReset">Dùng Gmail khác</button></div></form>
       </div>
-      <form id="rec-code-form" class="hidden form" novalidate data-h-submit="recover">
-        <div><label for="rec-user" class="lbl">Tên đăng nhập</label><input id="rec-user" type="text" autocapitalize="none" class="pf-in" /></div>
-        <div><label for="rec-code" class="lbl">Mã khôi phục 16 ký tự</label><input id="rec-code" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" class="pf-in" /></div>
-        <div><label for="rec-new-pass" class="lbl">Mật khẩu mới</label><div class="pw"><input id="rec-new-pass" type="password" autocomplete="new-password" class="pf-in" /><button type="button" data-h-click="showPw" data-a='["rec-new-pass"]'>Hiện</button></div></div>
-        <p id="rec-err" class="hidden auth-err"></p>
-        <button id="rec-btn" type="submit" class="btn btn-main btn-big btn-full">Đặt lại mật khẩu</button></form>
+      
     </div>
   </div>
   <p class="auth-foot">Mật khẩu của bạn mở két ngay trên máy này. Chúng tôi không nhận được mật khẩu gốc.</p>
@@ -278,6 +273,7 @@
       <button class="btn btn-main btn-full" data-h-click="unlock">Mở khóa</button></div></div>
 
     <main class="stage">
+      <div id="ket-lock" class="panel form narrow hidden"><h2>Két đang khóa</h2><p class="hint">Nhập mật khẩu tài khoản để mở.</p><input id="ket-pass" type="password" autocomplete="current-password" class="pf-in" aria-label="Mật khẩu mở Két" data-h-keydown="ketKey" /><p id="ket-err" class="hidden auth-err"></p><button type="button" class="btn btn-main btn-full" data-h-click="ketOpen">Mở Két</button></div>
       <!-- ============ CHE ẢNH: MỘT ẢNH ============ -->
       <section id="tab-studio" data-step="start">
         <div class="seal s-start-seal"><span class="x go" data-x></span><b>Ba lớp đang bật</b><span class="t" style="--c:#fff">Che trên máy</span><span class="t" style="--c:#FFCB63" id="seal-vault">Két khóa bằng mật khẩu</span><span class="t" style="--c:#FF8A68">Soi lừa đảo</span></div>
@@ -362,7 +358,7 @@
                 <label class="rng">Kích thước <b id="overlay-size-val">25%</b><input id="overlay-size" type="range" min="5" max="100" value="25" data-h-input="h135" class="pro-range" /></label></div>
                 <div class="row"><button type="button" class="btn btn-sm" data-h-click="h136">Xóa mục đang chọn</button><button type="button" class="btn btn-sm" data-h-click="h137">Xóa tất cả</button></div><p id="overlay-hint" class="hint">Thêm xong, kéo trên ảnh để đặt vị trí.</p>
               </details>
-              <details class="fold"><summary>Quét riêng từng loại</summary><div class="row"><button class="btn btn-sm" data-h-click="scan" data-a='["qr"]'>Mã QR</button><button class="btn btn-sm" data-h-click="scan" data-a='["face"]'>Khuôn mặt</button><button class="btn btn-sm" data-h-click="scan" data-a='["ocr"]'>Chữ</button><button class="btn btn-sm" data-h-click="scan" data-a='["gemini"]'>Nhờ Gemini soi</button></div><p class="hint">Gemini chạy ở máy chủ Google, cần khóa riêng và luôn hỏi bạn trước khi gửi ảnh.</p></details>
+              <details class="fold"><summary>Quét riêng từng loại</summary><div class="row"><button class="btn btn-sm" data-h-click="scan" data-a='["qr"]'>Mã QR</button><button class="btn btn-sm" data-h-click="scan" data-a='["face"]'>Khuôn mặt</button><button class="btn btn-sm" data-h-click="scan" data-a='["ocr"]'>Chữ</button></div><p class="hint">Gemini chạy ở máy chủ Google, cần khóa riêng và luôn hỏi bạn trước khi gửi ảnh.</p></details>
               <details class="fold"><summary>Khung mẫu giấy tờ Việt Nam</summary><p class="hint">Dùng khi máy đọc không ra chữ. Cắt ảnh sát mép thẻ trước, app đặt sẵn ô che theo vị trí thường gặp, bạn kéo chỉnh lại.</p><div id="tpl-list" class="chips"></div></details>
             </div>
             <div class="export">
@@ -479,9 +475,6 @@
   <label class="rng">Tự khóa khi không dùng<select id="privacy-autopurge-min" data-h-change="autoPurge" class="pf-in"><option value="0" selected>Không khóa</option><option value="5">Sau 5 phút</option><option value="15">Sau 15 phút</option><option value="30">Sau 30 phút</option></select></label>
   <div class="row"><button class="btn btn-sm" data-h-click="purgeRam">Xóa ảnh đang mở</button><button class="btn btn-sm" data-h-click="histClear">Xóa lịch sử</button><button class="btn btn-sm btn-bad" data-h-click="wipe">Xóa khẩn cấp (Alt+X)</button></div>
   <details class="fold"><summary>Xem những gì đang lưu trên máy</summary><div id="privacy-storage-audit"></div><button class="link" data-h-click="audit">Làm mới</button></details></div>
-<div class="panel form"><h2>Gmail khôi phục</h2><p class="hint">Hiện tại: <b id="settings-gmail-cur"></b></p><div class="grid2"><input id="settings-gmail-new" type="email" placeholder="Gmail mới" class="pf-in" /><input id="settings-gmail-pass" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" class="pf-in" /></div><div><button class="btn" data-h-click="changeGmailB">Đổi Gmail</button></div></div>
-<div class="panel form"><h2>Sao lưu két</h2><p class="hint">File sao lưu đã mã hóa, chỉ mở được bằng mật khẩu lúc sao lưu.</p><div class="row"><button class="btn" data-h-click="backup">Tải file sao lưu</button><label class="btn">Khôi phục từ file<input type="file" accept=".pclip,.json" data-h-change="restore" class="hidden" /></label></div></div>
-<div class="panel form"><div class="between"><h2>Khóa AI của bạn</h2><span id="ai-key-enc-badge" class="hint">AES-256-GCM</span></div><p class="hint">Không bắt buộc. Có khóa thì Mực trả lời được câu hỏi rộng hơn. Khóa cất trong két và chỉ gửi thẳng tới hãng bạn chọn. Nên đặt hạn mức chi tiêu thấp.</p><div id="ai-key-rows"></div><p id="ai-key-compat-warn" class="hidden note note-warn">Trình duyệt chặn mã hóa nên khóa chỉ giữ tạm trong phiên này.</p></div>
 <div class="panel form danger-zone"><h2>Xóa tài khoản</h2><p class="hint">Xóa vĩnh viễn Gmail, hồ sơ và két trên máy chủ và trên máy này. Không khôi phục được.</p><div class="grid2"><input id="settings-del-pass" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" class="pf-in" /></div><div><button type="button" class="btn btn-bad" data-h-click="delAcc">Xóa tài khoản</button></div></div>
 </section>
     </main>
@@ -501,22 +494,22 @@
   </section>
 </div>
 <div id="pwa-status" role="status"><div class="pwa-copy"><strong id="pwa-title"></strong><small id="pwa-message"></small></div><button id="pwa-install" class="btn btn-sm btn-main" type="button" hidden>Cài đặt</button><button id="pwa-dismiss" class="icon-b" type="button" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-<script src="./engine.js?v=14"></script>
-<script src="./cloud-sync.js?v=14"></script>
-<script src="./features.js?v=14"></script>
-<script src="./read.js?v=14"></script>
-<script src="./scam.js?v=14"></script>
-<script src="./brand.js?v=14"></script>
-<script src="./ui.js?v=14"></script>
-<script src="./more.js?v=14"></script>
-<script src="./tools.js?v=14"></script>
-<script src="./send.js?v=14"></script>
-<script src="./docs.js?v=14"></script>
-<script src="./pass.js?v=14"></script>
-<script src="./nghe.js?v=14"></script>
-<script src="./kien.js?v=14"></script>
-<script src="./hoi.js?v=14"></script>
-<script src="./muc.js?v=14"></script>
-<script src="./pwa.js?v=14"></script>
+<script src="./engine.js?v=15"></script>
+<script src="./cloud-sync.js?v=15"></script>
+<script src="./features.js?v=15"></script>
+<script src="./read.js?v=15"></script>
+<script src="./scam.js?v=15"></script>
+<script src="./brand.js?v=15"></script>
+<script src="./ui.js?v=15"></script>
+<script src="./more.js?v=15"></script>
+<script src="./tools.js?v=15"></script>
+<script src="./send.js?v=15"></script>
+<script src="./docs.js?v=15"></script>
+<script src="./pass.js?v=15"></script>
+<script src="./nghe.js?v=15"></script>
+<script src="./kien.js?v=15"></script>
+<script src="./hoi.js?v=15"></script>
+<script src="./muc.js?v=15"></script>
+<script src="./pwa.js?v=15"></script>
 </body>
 </html>

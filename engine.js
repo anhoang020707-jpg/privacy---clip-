@@ -456,13 +456,10 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
     const normGmail = v => String(v || '').trim().toLowerCase();
     const isGmail = v => /^[a-z0-9](?:[a-z0-9._+-]{0,62})@(gmail\.com|googlemail\.com)$/.test(normGmail(v));
     const maskGmail = g => { const [l, d] = g.split('@'); return (l.length <= 2 ? l[0] : l.slice(0, 2)) + '•••••@' + d; };
-    function recoverTab(t) {
-      gE('rec-mail-box').classList.toggle('hidden', t !== 'mail'); gE('rec-code-form').classList.toggle('hidden', t !== 'code');
-      gE('rec-tab-mail').classList.toggle('on', t === 'mail');
-      gE('rec-tab-code').classList.toggle('on', t === 'code');
-      ['fp-err-1', 'fp-err-2', 'rec-err'].forEach(id => authErr(id, ''));
+    function recoverTab() {
+      ['fp-err-1', 'fp-err-2'].forEach(id => authErr(id, ''));
     }
-    function fpReset() { clearInterval(FP.cd); Object.assign(FP, { user: null, hash: null, exp: 0, tries: 0 }); gE('fp-step1').classList.remove('hidden'); gE('fp-step2').classList.add('hidden'); gE('fp-otp').value = ''; gE('fp-new-pass').value = ''; ['fp-err-1', 'fp-err-2'].forEach(id => authErr(id, '')); }
+    function fpReset() { clearInterval(FP.cd); Object.assign(FP, { user: null, hash: null, exp: 0, tries: 0 }); if (gE('fp-ack')) gE('fp-ack').checked = false; gE('fp-step1').classList.remove('hidden'); gE('fp-step2').classList.add('hidden'); gE('fp-otp').value = ''; gE('fp-new-pass').value = ''; ['fp-err-1', 'fp-err-2'].forEach(id => authErr(id, '')); }
     function fpCooldown() {
       const b = gE('fp-resend'); clearInterval(FP.cd); b.disabled = true;
       const tick = () => { const left = 60 - Math.floor((Date.now() - FP.lastSent) / 1000); if (left <= 0) { b.disabled = false; b.textContent = 'Gửi lại mã'; clearInterval(FP.cd); } else b.textContent = `Gửi lại mã (${left}s)`; };
@@ -534,7 +531,7 @@ const ROLES = [['student', '🎓', 'Học sinh / Sinh viên'], ['office', '💼'
 
     function switchAuthMode(mode) {
       ['login', 'register', 'recover'].forEach(m => { gE(`form-${m}`).classList.toggle('hidden', m !== mode); gE(`auth-tab-${m}`).classList.toggle('on', m === mode); gE(`auth-tab-${m}`).setAttribute('aria-selected', m === mode); });
-      ['login-err', 'rec-err', 'fp-err-1', 'fp-err-2', 'reg-err-1', 'reg-err-2', 'reg-err-3'].forEach(id => authErr(id, ''));
+      ['login-err', 'fp-err-1', 'fp-err-2', 'reg-err-1', 'reg-err-2', 'reg-err-3'].forEach(id => authErr(id, ''));
       gE('auth-compat').classList.toggle('hidden', _hasSubtle());
       if (mode === 'recover') { recoverTab('mail'); const lu = gE('login-user').value.trim(); if (lu && !FP.user) gE('fp-user').value = lu; }
       if (mode === 'login') renderRecentAccounts(); if (mode === 'register') { if (!PF.reg) initRegisterForm(); regShow(); }
@@ -689,7 +686,7 @@ async function handleRecover(e) {
 function profileCompleteness(p) { const c = [p.display && p.display !== currentUser, !!p.email, p.role !== 'other', !!p.age, p.purposes.length > 0, p.platforms.length > 0, p.avatar && p.avatar.type !== 'emoji' || (p.avatar && p.avatar.value !== '🦊')]; return Math.round(c.filter(Boolean).length / c.length * 100); }
     function applyProfile() {
       if (!currentUser) return; const p = getProfile(currentUser), S = studioState; applyAccent(p.accent);
-      S.defaults.style = p.style; S.defaults.intensity = p.intensity; S.watermark.text = p.watermark; S.watermark.enabled = !!(LEVELS[p.level] && LEVELS[p.level].wm);
+      S.defaults.style = 'black'; S.defaults.intensity = 100; S.watermark.text = p.watermark; S.watermark.enabled = false; // đổi kiểu che ở màn che ảnh
       const wt = gE('wm-text'), we = gE('wm-enabled'); if (wt) wt.value = p.watermark; if (we) we.checked = S.watermark.enabled;
       const wf = gE('wm-font'), ws = gE('wm-size'), wc = gE('wm-color'), wo = gE('wm-opacity');
       if (wf) wf.value = S.watermark.font || 'Inter'; if (ws) ws.value = S.watermark.size || 32;
@@ -715,14 +712,14 @@ function profileCompleteness(p) { const c = [p.display && p.display !== currentU
     }
     function renderSettingsProfile() {
       const box = gE('settings-profile'); if (!box || !currentUser) return; const p = getProfile(currentUser), fd = t => t ? new Date(t).toLocaleString('vi-VN') : '—';
-      box.innerHTML = `<div class="between"><h2>Hồ sơ</h2><div class="row"><button data-h-click="pfReset" class="btn btn-sm">Hoàn tác</button><button data-h-click="pfSave" class="btn btn-sm btn-main">Lưu</button></div></div><p class="hint">${currentUser === 'demo' ? 'Bạn đang dùng thử. Tên này chỉ lưu trên máy này.' : `Tên đăng nhập: ${escapeHtml(currentUser)}. Tạo ngày ${new Date(p.created || Date.now()).toLocaleDateString('vi-VN')}.`}</p><div class="two">${pfA('set')}${pfB('set')}</div>`;
+      box.innerHTML = `<div class="between"><h2>Hồ sơ</h2><div class="row"><button data-h-click="pfReset" class="btn btn-sm">Hoàn tác</button><button data-h-click="pfSave" class="btn btn-sm btn-main">Lưu</button></div></div><p class="hint">${currentUser === 'demo' ? 'Bạn đang dùng thử. Tên này chỉ lưu trên máy này.' : `Tên đăng nhập: ${escapeHtml(currentUser)}. Tạo ngày ${new Date(p.created || Date.now()).toLocaleDateString('vi-VN')}.`}</p>${isGmail((getUsersDB()[currentUser] || {}).gmail) ? `<p class="hint">Gmail: <b>${escapeHtml(getUsersDB()[currentUser].gmail)}</b></p>` : ''}${pfA('set')}`;
       pfInit('set', p);
     }
     function resetProfileForm() { pfInit('set', getProfile(currentUser)); applyAccent(getProfile(currentUser).accent); showToast('Đã hoàn tác các thay đổi chưa lưu.', 'info'); }
     function saveSettingsProfile() {
       const np = pfRead('set'); if (np.display.length < 2) { showToast('Tên hiển thị cần 2-30 ký tự.', 'warn'); return; }
       if (np.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(np.email)) { showToast('Email chưa đúng định dạng.', 'warn'); return; }
-      const db = getUsersDB(); if (!db[currentUser]) return; db[currentUser].profile = Object.assign(getProfile(currentUser), np); saveUsersDB(db); applyProfile(); showToast('Đã lưu hồ sơ. Giao diện và kiểu che mặc định đã được cập nhật!', 'success');
+      const db = getUsersDB(); if (!db[currentUser]) return; db[currentUser].profile = Object.assign(getProfile(currentUser), np); saveUsersDB(db); applyProfile(); showToast('Đã lưu hồ sơ.', 'success');
     }
 
         function logoutUser() {
@@ -1931,7 +1928,7 @@ async function detectSensitiveTextOCR(canvas) {
 
     async function detectWithGeminiVision(canvas) {
       const db = getUsersDB();
-      const apiKey = aiKeyStore.gemini || db[currentUser]?.geminiKey || '';
+      const apiKey = aiKeyStore.gemini || '';
       if (!apiKey) {
         showToast('Chưa cấu hình Gemini API Key ở Tab 7. Đang chạy bộ quét cục bộ thay thế!', 'warn');
         setScanProgress(true, 'Đang quét chữ ngay trên máy...', 65);
@@ -2502,7 +2499,7 @@ async function detectSensitiveTextOCR(canvas) {
     function splitVaultPayload(arr) {
       vaultItems = []; aiKeyStore = {}; vaultHidden = [];
       (Array.isArray(arr) ? arr : []).forEach(it => {
-        if (it && it.kind === 'ai-key') { if (it.provider && it.value) aiKeyStore[it.provider] = String(it.value); }
+        if (it && it.kind === 'ai-key') window.droppedAiKey = true; // đã bỏ khóa AI: không nạp, lần lưu tới sẽ xóa hẳn
         else if (it && it.kind) vaultHidden.push(it); // bản đã gửi, khóa lịch sử
         else vaultItems.push(it);
       });
@@ -3661,7 +3658,7 @@ const gE = id => document.getElementById(id);
       try {
         const db = getUsersDB(), u = db[username];
         if (!u || !u.geminiKey) return;
-        if (!aiKeyStore.gemini) aiKeyStore.gemini = u.geminiKey;
+        window.droppedAiKey = true;
         if (!_hasSubtle()) return; // không đủ điều kiện mã hóa AES -> giữ nguyên, tránh mất khóa
         await persistVaultToStorage();
         const d2 = getUsersDB(); if (d2[username]) { d2[username].geminiKey = ''; saveUsersDB(d2); }

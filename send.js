@@ -241,7 +241,7 @@ const PXG = (() => {
         addHistoryRecord('Bản riêng', `${files.length} bản cho ${names.slice(0, 3).join(', ')}`, activeRegs().length, dt); incrementUserStats(0, activeRegs().length);
       } catch (err) { console.warn('lịch sử', err); }
       close();
-      if (acct()) { showToast(`Đã tải ${files.length} bản. Đã ghi người nhận vào ô "${kind}" trong Két.`, 'success'); PXD.show(); }
+      if (acct()) { showToast(`Đã tải ${files.length} bản. Đã ghi người nhận vào ô "${kind}" trong Két.`, 'success'); }
       else showToast(`Đã tải ${files.length} bản. Đang dùng thử nên danh sách không được lưu.`, 'warn');
       copies = []; seq = 0;
     } catch (e) { console.error(e); showToast('Chưa tạo được bản riêng: ' + e.message, 'error'); }

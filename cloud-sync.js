@@ -324,15 +324,8 @@
     let error; authBusy(btn, true, 'Đang gửi…');
     try {
       await chain;
-      // Supabase chỉ gửi mã cho Gmail đã có tài khoản. Gmail chưa có thì tạo tài khoản trống với
-      // mật khẩu ngẫu nhiên (không ai biết), để người giữ hộp thư nhập mã rồi tự đặt mật khẩu.
-      if (!FP.user) {
-        const rnd = Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
-        const su = await sb.auth.signUp({ email, password: rnd });
-        if (su.error && !/already/i.test(su.error.code + su.error.message)) error = su.error;
-        else if (!su.error) await sb.auth.signOut({ scope: 'local' });
-      }
-      if (!error) ({ error } = await sb.auth.resetPasswordForEmail(email));
+      // chỉ gửi cho Gmail đã đăng ký; máy chủ không cho biết có tài khoản hay không
+      ({ error } = await sb.auth.resetPasswordForEmail(email));
     } catch (err) { error = err; } finally { fpSending = false; authBusy(btn, false); }
     if (error) { console.warn('[Quên mật khẩu]', error); return authErr(errId, mailErr(error)); }
     Object.assign(FP, { user: email, lastSent: Date.now(), verified: false });
@@ -447,6 +440,5 @@
   gE('login-user').placeholder = 'tenban@gmail.com';
   document.querySelector('label[for="fp-user"]').textContent = 'Gmail của bạn';
   gE('fp-user').placeholder = 'tenban@gmail.com';
-  gE('rec-tab-code').classList.add('hidden'); // mã khôi phục cũ không đổi được mật khẩu đám mây
   gE('fp-otp').maxLength = 10;
 })();

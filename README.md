@@ -36,3 +36,8 @@ Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay
 ## v14
 - Gửi ảnh: mục đích được in nhỏ trên ảnh khi có nhập; chữ watermark mặc định tắt; thêm ô bật/tắt dấu ẩn.
 - Ai làm lộ: tra ảnh bị cắt tốt hơn (lọc nét chữ, bỏ viền).
+
+## v15
+- Bỏ khóa AI, quét ảnh bằng AI ngoài, sao lưu két, đổi Gmail và kiểu che mặc định trong hồ sơ.
+- Két hỏi lại mật khẩu mỗi lần vào.
+- Quên mật khẩu: nút dưới ô mật khẩu, tự gửi mã, chỉ cho Gmail đã đăng ký; phải xác nhận việc xóa Két.

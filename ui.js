@@ -28,6 +28,34 @@ document.addEventListener('pc:tab', e => {
   if (t === 'sent') PCF.renderSent(); if (t === 'security') { if (window.renderMfa) renderMfa(); auditLocalPrivacyStorage(); } if (t === 'scam') PCF.renderScam(gE('scam-in').value);
   window.scrollTo(0, 0);
 });
+// ---- Két hỏi lại mật khẩu mỗi lần vào; chuyển qua lại giữa các mục trong Két thì không hỏi ----
+let ketOk = false, ketFails = 0, ketWait = 0, hiddenAt = 0;
+function ketGate() {
+  const inKet = areaOf(curTab) === 'ket'; if (!inKet) ketOk = false;
+  const locked = inKet && !ketOk && !!currentUser && currentUser !== 'demo';
+  document.querySelector('main.stage').classList.toggle('ket-locked', locked); gE('ket-lock').classList.toggle('hidden', !locked);
+  gE('ket-pass').value = ''; authErr('ket-err', ''); if (locked) setTimeout(() => gE('ket-pass').focus(), 50);
+}
+function ketOpen() {
+  if (Date.now() < ketWait) return authErr('ket-err', 'Nhập sai nhiều lần. Đợi nửa phút rồi thử lại.');
+  const v = gE('ket-pass').value; if (!v) return authErr('ket-err', 'Hãy nhập mật khẩu.');
+  if (v !== currentMasterPassword) { if (++ketFails >= 5) { ketFails = 0; ketWait = Date.now() + 30000; } return authErr('ket-err', 'Mật khẩu không đúng.'); }
+  ketFails = 0; ketOk = true; ketGate();
+}
+// rời ứng dụng quá 30 giây thì khóa lại (chọn tệp hay chụp ảnh nhanh thì không bị hỏi giữa chừng)
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (ketOk && Date.now() - hiddenAt > 30000) { ketOk = false; ketGate(); } });
+document.addEventListener('pc:tab', ketGate);
+document.addEventListener('pc:view', e => {
+  if (e.detail !== 'app') ketOk = false;
+  else if (window.droppedAiKey && currentUser !== 'demo') { window.droppedAiKey = false; setTimeout(() => persistVaultToStorage().then(() => PXD.sync()).catch(() => { }), 1500); }
+});
+function forgotPw() {
+  const typed = normGmail(gE('login-user').value), email = typed.includes('@') ? typed : normGmail((getUsersDB()[typed] || {}).gmail);
+  if (!isGmail(email)) { gE('login-user').focus(); return authErr('login-err', 'Hãy gõ Gmail đã đăng ký vào ô Gmail trước.'); }
+  if (FP.user && FP.user !== email) fpReset();
+  const justSent = FP.user === email && Date.now() - FP.lastSent < 60000;
+  switchAuthMode('recover'); gE('fp-user').value = email; if (!justSent) fpSend();
+}
 document.addEventListener('pc:view', e => { document.body.dataset.view = e.detail; if (e.detail !== 'app') gE('muc-panel').hidden = true; });
 
 // ---- Che ảnh: 3 bước ----
@@ -82,7 +110,9 @@ Object.assign(H, {
   tab(e, a) { switchAppTab(a[0]); },
   login(e) { handleLogin(e); }, register(e) { handleRegister(e); }, recover(e) { handleRecover(e); },
   capsLogin(e) { authCaps(e, 'login-caps'); }, showPw(e, a) { togglePw(a[0], this); }, regUser() { regUserCheck(this); }, regPass() { updatePasswordStrength(this.value); }, genPw() { genPassword(); },
-  recTab(e, a) { recoverTab(a[0]); }, fpSend(e) { fpSend(e); }, fpVerify(e) { fpVerify(e); }, fpReset() { fpReset(); },
+  forgot() { forgotPw(); }, ketOpen() { ketOpen(); }, ketKey(e) { if (e.key === 'Enter') ketOpen(); },
+  recTab(e, a) { recoverTab(a[0]); }, fpSend(e) { fpSend(e); }, fpReset() { fpReset(); },
+  fpVerify(e) { e.preventDefault(); if (!gE('fp-ack').checked) return authErr('fp-err-2', 'Hãy tích ô xác nhận trước khi đặt lại mật khẩu.'); fpVerify(e); },
   gateKey(e) { if (e.key === 'Enter') saveGateGmail(); }, gateSave() { saveGateGmail(); }, gateOut() { gE('gmail-gate').classList.add('hidden'); logoutUser(); },
   unlockKey(e) { if (e.key === 'Enter') unlockScreen(); }, unlock() { unlockScreen(); },
   lockNow() { if (currentUser === 'demo') return showToast('Đang dùng thử nên không có mật khẩu để khóa. Tạo tài khoản để dùng.', 'info'); lockScreenNow(); gE('unlock-pass-input').focus(); }, wipe() { triggerEmergencyWipe(); }, logout() { logoutUser(); },
