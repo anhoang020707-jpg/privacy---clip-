@@ -126,6 +126,22 @@
     showToast(await sync() ? 'Các máy khác sẽ bị đăng xuất trong khoảng 15 giây khi có mạng.' : 'Chưa gửi được, app sẽ tự thử lại khi có mạng.', 'info');
   };
 
+  // ---- Cửa sổ còn giữ mật khẩu cũ không được ghi đè (các tab dùng chung bản lưu trên máy) ----
+  const OLD_PW = 'Mật khẩu đã được đổi ở cửa sổ hoặc thiết bị khác. Hãy đăng nhập lại.';
+  async function staleHere(S) { // tab khác trên máy này đã đăng nhập bằng mật khẩu mới
+    const h = (getUsersDB()[S.key] || {}).passHash; if (!h || S.oldPw || h === S.okHash) return false;
+    if (await passMatches(S.pw, S.key, h)) { S.okHash = h; return false; }
+    return true;
+  }
+  async function staleServer(S) { // máy chủ đang giữ dữ liệu khoá bằng mật khẩu khác
+    const row = await getRow(S.uid); if (!row || row.updated_at === S.fix) return false;
+    const d = row.data || {}, pws = [S.pw, S.oldPw];
+    if (d.priv) return !await openRow(d, pws);
+    if (!d.encVault) return false;
+    for (const pw of pws) if (pw && await tryDec(d.encVault, pw)) return false;
+    return true;
+  }
+
   // ---- Đồng bộ (mỗi lúc một việc) ----
   function lock(fn) { const p = chain.then(fn); chain = p.catch(() => { }); return p; }
   function setState(s) { state = s; renderPill(); }
@@ -137,12 +153,14 @@
   }
   function kick(msg) { end(); logoutUser(); showToast(msg, 'warn'); }
   async function doSync(S) {
+    if (await staleHere(S)) { if (sess === S) kick(OLD_PW); return false; }
     if (!await ensureAuth(S)) { if (sess === S) kick('Mật khẩu đã được đổi trên thiết bị khác. Hãy đăng nhập lại.'); return false; }
     for (let i = 0; i < 6; i++) {
       const meta = getMeta(S.key), rec = getUsersDB()[S.key]; if (!meta || !rec) return false;
       const mine = pick(rec, S.name);
       if (!same(mine, meta.base) || meta.legacy) {
         if (sess === S) setState('syncing');
+        if (await staleServer(S)) { if (sess === S) kick(OLD_PW); return false; }
         const v = await putRow(S.uid, await seal(mine, S.pw), meta.version);
         if (v !== null) { setMeta(S.key, { ...meta, version: v, base: mine, legacy: false }); continue; }
       } else {
@@ -193,6 +211,7 @@
   window.persistVaultToStorage = async function () {
     if (!currentUser || !currentMasterPassword) return;
     const u = currentUser, pw = currentMasterPassword;
+    if (sess && sess.key === u && await staleHere(sess)) return kick(OLD_PW);
     for (; ;) {
       const plain = buildVaultPayload(), enc = await encryptVaultData(plain, pw);
       if (currentUser !== u || currentMasterPassword !== pw) return;
@@ -241,6 +260,8 @@
     lock(async () => { const d = pick(rec, username), v = await putRow(S.uid, await seal(d, password)); if (v !== null && !(getMeta(username) || {}).version) setMeta(username, { uid: S.uid, version: v, base: d }); }).catch(() => { });
   };
 
+  const askDrop = () => new Promise(done => openCustomModal({ title: 'Két không mở được', body: 'Két trên máy chủ đang khoá bằng một mật khẩu cũ. Bạn có thể vào tài khoản với két trống, hoặc hủy để giữ nguyên dữ liệu.', confirmText: 'Vào với két trống', onConfirm: () => done(true), onCancel: () => done(false) }));
+
   // ---- Đăng nhập ----
   window.handleLogin = async function (e) {
     e.preventDefault(); if (lockoutTimer) return;
@@ -272,9 +293,22 @@
       try { row = await getRow(uid); } catch (err) { if (localOk && isNet(err.raw || err) || err.offline && !err.raw && localOk) return await goOffline(); throw err; }
       db = getUsersDB();
       const op = row && await openRow(row.data, [password]);
-      if (row && !op) throw new Error('dữ liệu chưa mở được bằng mật khẩu này. Nếu vừa đổi mật khẩu, hãy mở ứng dụng có mạng trên máy đã đổi rồi thử lại.');
-      const theirs = op ? op.data : null, local = localOk ? db[key] : null;
-      let rec = local || {}, meta = local && getMeta(key); if (meta && meta.uid !== uid) meta = null;
+      // Máy chủ đã nhận mật khẩu mà dữ liệu không mở được (bị ghi đè bằng mật khẩu cũ): cứu phần còn mở được
+      const broken = !!row && (!op || !!op.data.encVault && !await tryDec(op.data.encVault, password));
+      let theirs = op ? op.data : row ? cleanRow(row.data) : null;
+      if (broken) {
+        const here = (db[key] || {}).encVault;
+        if (theirs.encVault && !await tryDec(theirs.encVault, password)) {
+          if (await tryDec(here, password)) theirs.encVault = here;
+          else {
+            if (!await askDrop()) return authErr('login-err', 'Chưa đăng nhập. Dữ liệu trên máy chủ được giữ nguyên.');
+            delete theirs.encVault;
+          }
+        }
+        try { localStorage.setItem('pclip_hong:' + uid, JSON.stringify(row.data)); } catch { } // giữ bản hỏng, còn mật khẩu cũ thì vẫn mở được
+      }
+      const local = localOk ? db[key] : null;
+      let rec = local || {}, meta = local && getMeta(key); if (broken || meta && meta.uid !== uid) meta = null;
       if (theirs) {
         const rv = await tryDec(theirs.encVault, password);
         if (theirs.encVault && !rv) throw new Error('két chưa mở được bằng mật khẩu này. Nếu vừa đổi mật khẩu, hãy mở ứng dụng có mạng trên máy đã đổi rồi thử lại.');
@@ -289,15 +323,17 @@
       } else if (!key) key = email.split('@')[0].replace(/[^a-z0-9_]/g, '') + '_' + uid.slice(0, 4);
       // Tài khoản cũ chỉ có trên máy này, vừa đặt lại mật khẩu: giữ hồ sơ và điểm (két cũ khoá bằng mật khẩu cũ nên không mở được)
       else if (!local) FIELDS.forEach(k => { if (k !== 'encVault' && db[key][k] !== undefined) rec[k] = db[key][k]; });
+      if (broken && rec.encVault && !await tryDec(rec.encVault, password)) delete rec.encVault;
       if (!rec.encVault) rec.encVault = await encryptVaultData([], password);
       else if (!rec.encVault.iter) { const v = await tryDec(rec.encVault, password); if (v) rec.encVault = await encryptVaultData(v, password); } // nâng két cũ lên mức mã hoá mới
       rec.gmail = email; rec.username = key; rec.passHash = await passHashOf(password, key);
       rec.stats = Object.assign({ streak: 0, scans: 0, masked: 0 }, rec.stats);
       rec.profile = Object.assign(defaultProfile(key), rec.profile || {}, { lastLogin: Date.now() });
       db = getUsersDB(); db[key] = rec; orig.save(db);
-      setMeta(key, row ? { uid, version: row.updated_at, base: theirs, legacy: op.legacy } : { uid, base: null });
-      next = { uid, key, email, pass, pw: password, name: (theirs && theirs.username) || key };
+      setMeta(key, row ? { uid, version: row.updated_at, base: theirs, legacy: broken || op.legacy } : { uid, base: null });
+      next = { uid, key, email, pass, pw: password, name: (theirs && theirs.username) || key, fix: broken ? row.updated_at : undefined };
       remember(); await enterWorkspace(key, password);
+      if (broken) showToast('Đã khôi phục tài khoản. Hãy kiểm tra lại hồ sơ và két.', 'warn');
     } catch (err) {
       console.error(err); authErr('login-err', 'Không thể đăng nhập: ' + (err.message || err));
     } finally { authBusy(btn, false); }
@@ -355,7 +391,7 @@
       if (error) throw error;
       // Phần mã hoá bằng mật khẩu cũ không mở được nữa nên bỏ đi; streak và điểm được giữ lại
       let nd = null;
-      if (row) { const { priv, gmail, profile, ...rest } = row.data; rest.encVault = await encryptVaultData([], np); nd = !priv && profile ? await seal({ ...rest, gmail, profile }, np) : rest; }
+      if (row) { const { priv, gmail, profile, ...rest } = row.data; rest.encVault = await encryptVaultData([], np); nd = await seal(!priv && profile ? { ...rest, gmail, profile } : rest, np); }
       if (row) await run(sb.from('vaults').update({ data: nd, updated_at: new Date().toISOString() }).eq('user_id', uid));
       await sb.auth.signOut({ scope: 'local' }); FP.verified = false;
       fpReset(); switchAuthMode('login'); gE('login-user').value = email;

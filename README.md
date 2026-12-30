@@ -45,3 +45,6 @@ Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay
 ## v16
 - Che ảnh: bỏ khung cuộn riêng, che/bỏ che hàng loạt, thêm mục đích "Khác".
 - Che văn bản: chọn che từng chỗ, mở thêm Word, tải ra TXT, CSV, Word, PDF (extra.js).
+
+## v17
+- Sửa lỗi cửa sổ còn giữ mật khẩu cũ ghi đè dữ liệu; tài khoản đã bị hỏng đăng nhập lại được (cloud-sync.js).
