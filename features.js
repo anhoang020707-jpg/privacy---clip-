@@ -128,14 +128,36 @@ const PCF = (() => {
   }
   function patFft(code) { const p = pattern(code), a = new Float64Array(M * M), cl = v => Math.min(G - 1, Math.max(0, v)); for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const u = (x + .5) / 2 - .5, v = (y + .5) / 2 - .5, x0 = Math.floor(u), y0 = Math.floor(v), f = u - x0, g = v - y0; a[y * M + x] = (p[cl(y0) * G + cl(x0)] * (1 - f) + p[cl(y0) * G + cl(x0 + 1)] * f) * (1 - g) + (p[cl(y0 + 1) * G + cl(x0)] * (1 - f) + p[cl(y0 + 1) * G + cl(x0 + 1)] * f) * g; } const re = Float64Array.from(white(a, M, M)), im = new Float64Array(M * M); fft2(re, im, false); return { re, im }; }
   const sent = () => vaultHidden.filter(x => x.kind === 'sent').sort((a, b) => b.ts - a.ts);
-  async function trace(cv) {
+  function trimBox(cv) { // bỏ viền một màu quanh ảnh (chụp màn hình, ảnh bị chèn nền)
+    const k = Math.min(1, 500 / Math.max(cv.width, cv.height)), w = Math.max(1, Math.round(cv.width * k)), h = Math.max(1, Math.round(cv.height * k)), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data;
+    const flat = (at, n) => { let s1 = 0, s2 = 0; for (let i = 0; i < n; i++) { const q = at(i) * 4, v = d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11; s1 += v; s2 += v * v; } return s2 / n - (s1 / n) ** 2 < 30; };
+    let t = 0, b = h, l = 0, r = w;
+    while (t < b - 40 && flat(i => t * w + i, w)) t++; while (b > t + 40 && flat(i => (b - 1) * w + i, w)) b--;
+    while (l < r - 40 && flat(i => (t + i) * w + l, b - t)) l++; while (r > l + 40 && flat(i => (t + i) * w + r - 1, b - t)) r--;
+    if (t + (h - b) + l + (w - r) < 4) return null;
+    const o = document.createElement('canvas'); o.width = Math.round((r - l) / k); o.height = Math.round((b - t) / k); o.getContext('2d').drawImage(cv, Math.round(l / k), Math.round(t / k), o.width, o.height, 0, 0, o.width, o.height); return o;
+  }
+  async function trace(cv) { // dò lần lượt: cách thường, cách lọc bỏ nét chữ, rồi bỏ viền; dừng khi đã khớp rõ
+    let best = null; const keep = r => { if (r && (!best || r.z > best.z)) best = r; return best && best.z > 8; };
+    if (keep(await scan(cv, false)) || keep(await scan(cv, true))) return best;
+    const t = trimBox(cv); if (t && !keep(await scan(t, false))) keep(await scan(t, true));
+    return best;
+  }
+  async function scan(cv, clean) {
     const kk = Math.min(1, 1100 / Math.max(cv.width, cv.height)), W = Math.round(cv.width * kk), Hh = Math.round(cv.height * kk), c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, W, Hh); const d = x.getImageData(0, 0, W, Hh).data, I = new Float64Array((W + 1) * (Hh + 1));
     for (let y = 0; y < Hh; y++) { let r = 0; for (let i = 0; i < W; i++) { const q = (y * W + i) * 4; r += d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11; I[(y + 1) * (W + 1) + i + 1] = I[y * (W + 1) + i + 1] + r; } }
+    const lum = clean ? new Uint8Array(W * Hh) : null; if (lum) for (let i = 0; i < lum.length; i++) lum[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+    const buf = new Uint8Array(4096);
+    const cell = (x0, y0, x1, y1) => { // trung bình phần nền của ô: nét chữ lệch xa giá trị giữa thì bỏ ra
+      const a = Math.min(W - 1, Math.round(x0)), b = Math.max(a + 1, Math.min(W, Math.round(x1))), c = Math.min(Hh - 1, Math.round(y0)), e = Math.max(c + 1, Math.min(Hh, Math.round(y1))); let n = 0;
+      for (let y = c; y < e && n < 4096; y++) for (let i = a; i < b && n < 4096; i++) buf[n++] = lum[y * W + i];
+      const v = buf.subarray(0, n).sort(), mid = v[n >> 1]; let s = 0, m = 0; for (let i = 0; i < n; i++) if (Math.abs(v[i] - mid) <= 14) { s += v[i]; m++; } return s / m;
+    };
     const area = (u, v) => { const a = Math.min(W, u), b = Math.min(Hh, v), i = Math.min(W - 1, Math.floor(a)), j = Math.min(Hh - 1, Math.floor(b)), f = a - i, g = b - j, s = W + 1; return (I[j * s + i] * (1 - f) + I[j * s + i + 1] * f) * (1 - g) + (I[(j + 1) * s + i] * (1 - f) + I[(j + 1) * s + i + 1] * f) * g; };
-    const list = sent().slice(0, 80).map(e => ({ e, F: patFft(e.code), r: (e.w || W) / (e.h || Hh) })), groups = new Map(); list.forEach(o => { const g = o.r.toFixed(3); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(o); });
+    const list = sent().filter(e => !e.nomark).slice(0, 80).map(e => ({ e, F: patFft(e.code), r: (e.w || W) / (e.h || Hh) })), groups = new Map(); list.forEach(o => { const g = o.r.toFixed(3); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(o); });
     let best = null, t0 = performance.now();
     const test = async (cx, cy, L) => { // cx, cy: cỡ nửa ô tính theo điểm ảnh
-      const nx = Math.min(M, Math.floor(W / cx + .02)), ny = Math.min(M, Math.floor(Hh / cy + .02)); if (nx < 24 || ny < 24) return; const a = new Float64Array(nx * ny); for (let y = 0; y < ny; y++) for (let i = 0; i < nx; i++) a[y * nx + i] = (area((i + 1) * cx, (y + 1) * cy) - area(i * cx, (y + 1) * cy) - area((i + 1) * cx, y * cy) + area(i * cx, y * cy)) / (cx * cy);
+      const nx = Math.min(M, Math.floor(W / cx + .02)), ny = Math.min(M, Math.floor(Hh / cy + .02)); if (nx < 24 || ny < 24) return; const a = new Float64Array(nx * ny); for (let y = 0; y < ny; y++) for (let i = 0; i < nx; i++) a[y * nx + i] = clean ? cell(i * cx, y * cy, (i + 1) * cx, (y + 1) * cy) : (area((i + 1) * cx, (y + 1) * cy) - area(i * cx, (y + 1) * cy) - area((i + 1) * cx, y * cy) + area(i * cx, y * cy)) / (cx * cy);
       const w = white(a, nx, ny), re = new Float64Array(M * M), im = new Float64Array(M * M); for (let y = 0; y < ny; y++) for (let i = 0; i < nx; i++) re[y * M + i] = w[y * nx + i]; fft2(re, im, false);
       for (const o of L) { const r = new Float64Array(M * M), m = new Float64Array(M * M); for (let i = 0; i < r.length; i++) { r[i] = o.F.re[i] * re[i] + o.F.im[i] * im[i]; m[i] = o.F.im[i] * re[i] - o.F.re[i] * im[i]; } fft2(r, m, true); let ss = 0; for (let i = 0; i < r.length; i++) ss += r[i] * r[i]; const sd = Math.sqrt(ss / r.length) || 1; for (let y = 0; y <= Math.min(M - ny + 1, M - 1); y++) for (let i = 0; i <= Math.min(M - nx + 1, M - 1); i++) { const z = r[y * M + i] / sd; if (!best || z > best.z) best = { e: o.e, z }; } }
       if (performance.now() - t0 > 60) { await new Promise(r => setTimeout(r)); t0 = performance.now(); }
@@ -167,7 +189,7 @@ const PCF = (() => {
   function renderSent() { const el = gE('sent-list'), l = sent(); el.innerHTML = l.length ? `<ul class="sent">${l.map(e => `<li><div><b>${escapeHtml(e.to)}</b><small>${escapeHtml(e.file)}, ${new Date(e.ts).toLocaleDateString('vi-VN')}</small></div><code>${e.code}</code><button class="icon-b" data-h-click="delSent" data-a="${hA([e.id])}" aria-label="Xóa">${svgIcon('x')}</button></li>`).join('')}</ul>` : '<p class="hint empty">Chưa có bản nào. Che một ảnh, bấm Gửi cho người cụ thể là app tự ghi vào đây.</p>'; }
   async function traceFile(file) {
     const out = gE('trace-out'), bad = await checkFile(file); if (bad) { out.innerHTML = `<p class="note note-bad">${escapeHtml(bad)}</p>`; return; } if (!sent().length) { out.innerHTML = '<p class="note note-warn">Két chưa có bản nào để so.</p>'; return; }
-    out.innerHTML = '<p class="hint busy">Đang tìm dấu ẩn</p>'; await new Promise(r => setTimeout(r, 30)); const b = await createImageBitmap(file), c = document.createElement('canvas'), k = Math.min(1, 2200 / Math.max(b.width, b.height)); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close(); const r = await trace(c);
+    out.innerHTML = '<p class="hint busy">Đang tìm dấu ẩn, ảnh bị cắt thì có thể mất một lúc</p>'; await new Promise(r => setTimeout(r, 30)); const b = await createImageBitmap(file), c = document.createElement('canvas'), k = Math.min(1, 2200 / Math.max(b.width, b.height)); c.width = b.width * k; c.height = b.height * k; c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close(); const r = await trace(c);
     out.innerHTML = r && r.z > 8 ? `<div class="note note-bad"><b>Ảnh này từ bản gửi ${escapeHtml(r.e.to)}</b><p>${escapeHtml(r.e.file)}, tạo ngày ${new Date(r.e.ts).toLocaleDateString('vi-VN')}, mã ${r.e.code}. Dấu khớp rất rõ.</p></div>` : r && r.z > 6.3 ? `<div class="note note-warn"><b>Có thể từ bản gửi ${escapeHtml(r.e.to)}</b><p>Dấu còn yếu, đừng vội kết luận. Thử tìm ảnh rõ hơn.</p></div>` : '<p class="note">Không tìm thấy dấu của bản nào. Ảnh có thể đã bị cắt, chụp lại, hoặc không phải do bạn gửi.</p>';
   }
   // ---------- 6. Khung mẫu giấy tờ ----------

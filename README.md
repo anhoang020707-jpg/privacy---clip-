@@ -32,3 +32,7 @@ Trong thư mục này không được có khóa `sb_secret_`, `service_role` hay
 ## v13
 
 - `kien.js`: lời giải thích kỹ cho các câu hay hỏi về lừa đảo, chạy trên máy
+
+## v14
+- Gửi ảnh: mục đích được in nhỏ trên ảnh khi có nhập; chữ watermark mặc định tắt; thêm ô bật/tắt dấu ẩn.
+- Ai làm lộ: tra ảnh bị cắt tốt hơn (lọc nét chữ, bỏ viền).

@@ -16,7 +16,8 @@ const PXG = (() => {
     const w = S().watermark || {};
     return {
       n: ++seq, to: '', why: from ? from.why : '', preset: from ? from.preset : '', style: from ? from.style : '',
-      wm: from ? { ...from.wm } : { on: true, text: w.enabled && w.text ? w.text : WM_TEXT, pos: 'tile', op: 22, size: 3, color: '#ffffff' },
+      hid: from ? from.hid : true,
+      wm: from ? { ...from.wm } : { on: !!w.enabled, text: w.enabled && w.text ? w.text : WM_TEXT, pos: 'tile', op: 22, size: 3, color: '#ffffff' },
       regs: from ? from.regs.map(r => ({ ...r })) : clone(), sel: null, draw: matchMedia('(pointer:fine)').matches, el: null
     };
   }
@@ -43,6 +44,14 @@ const PXG = (() => {
     } else { x.textAlign = 'center'; put(W / 2, wm.pos === 'center' ? H / 2 : wm.pos === 'top' ? fs * 1.2 : H - fs * 1.2); }
     x.restore();
   }
+  function purpose(x, W, H, why) { // dòng mục đích nhỏ ở góc dưới, để trống thì không in
+    const t = String(why || '').trim(); if (!t) return;
+    let fs = Math.max(11, Math.min(W, H) * .028); const text = 'Dùng cho: ' + t, font = () => x.font = `600 ${fs}px "Be Vietnam Pro", Inter, sans-serif`;
+    x.save(); font(); const tw = x.measureText(text).width, max = W * .92; if (tw > max) { fs *= max / tw; font(); }
+    const w = x.measureText(text).width, pad = fs * .45;
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(pad, H - fs - pad * 3, w + pad * 2, fs + pad * 2);
+    x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.fillText(text, pad * 2, H - fs / 2 - pad * 2); x.restore();
+  }
   function compose(cp, maxSide) {
     const s = S().sourceCanvas, k = maxSide ? Math.min(1, maxSide / Math.max(s.width, s.height)) : 1, src = baseAt(k);
     const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
@@ -52,7 +61,7 @@ const PXG = (() => {
       applyMaskToContext(x, src, { ...r, ...m, pad: (+m.pad || 0) * k, x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k });
     });
     S().overlays.forEach(o => { if (!o.img || !o.img.complete) return; x.save(); if (o.kind !== 'cover') x.globalAlpha = o.opacity ?? 1; x.drawImage(o.img, o.x * k, o.y * k, o.w * k, o.h * k); x.restore(); });
-    mark(x, c.width, c.height, cp.wm, cp.to.trim());
+    mark(x, c.width, c.height, cp.wm, cp.to.trim()); purpose(x, c.width, c.height, cp.why);
     c.k = k; return c;
   }
   // Khung nét đứt chỉ để chỉnh, không có trong ảnh tải về
@@ -81,6 +90,8 @@ const PXG = (() => {
         <label class="lbl">Che sẵn theo nơi nhận<select class="pf-in" data-s="preset">${opts(presets, cp.preset)}</select></label></fieldset>
       <fieldset><legend>Kiểu che</legend><select class="pf-in" data-s="style" aria-label="Kiểu che cho cả bản"><option value="">Như ở màn che ảnh</option>${opts(STYLES, cp.style)}</select>
         ${weak ? '<p class="note note-warn">Làm mờ, ô vuông, kính mờ có thể bị đọc lại. Số giấy tờ nên bôi đen.</p>' : ''}</fieldset>
+      <fieldset><legend>Dấu ẩn để tra ai làm lộ</legend><label class="check"><input type="checkbox" data-s="hid" ${cp.hid ? 'checked' : ''}><span>Gắn dấu ẩn (mắt khó thấy)</span></label>
+        ${cp.hid ? '' : '<p class="note note-warn">Bản này sẽ không tra được nếu bị phát tán.</p>'}</fieldset>
       <fieldset><legend>Chữ watermark</legend><label class="check"><input type="checkbox" data-s="wmon" ${cp.wm.on ? 'checked' : ''}><span>Đóng chữ lên ảnh</span></label>
         ${cp.wm.on ? `<label class="lbl">Nội dung<input class="pf-in" data-s="wmtext" maxlength="80" value="${esc(cp.wm.text)}"></label><p class="hint">{tên} và {ngày} được thay tự động.</p>
         <div class="sp-two"><label class="lbl">Vị trí<select class="pf-in" data-s="wmpos">${opts(POS, cp.wm.pos)}</select></label><label class="lbl">Màu<select class="pf-in" data-s="wmcolor">${opts(COLORS, cp.wm.color)}</select></label></div>
@@ -91,7 +102,7 @@ const PXG = (() => {
   function card(cp, i) {
     return `<article class="sp-card" data-n="${cp.n}"><header><h3>Người nhận ${i + 1}</h3>${copies.length > 1 ? '<button type="button" class="link" data-s="remove">Bỏ người này</button>' : ''}</header>
       <div class="sp-two"><label class="lbl">Tên người nhận<input class="pf-in sp-to" data-s="to" maxlength="40" autocomplete="off" placeholder="Ví dụ: Chị Lan chủ trọ" value="${esc(cp.to)}"></label>
-        <label class="lbl">Gửi để làm gì (không bắt buộc)<input class="pf-in" data-s="why" maxlength="60" autocomplete="off" placeholder="Ví dụ: Thuê phòng" value="${esc(cp.why)}"></label></div>
+        <label class="lbl">Gửi để làm gì (không bắt buộc)<input class="pf-in" data-s="why" maxlength="60" autocomplete="off" placeholder="Ví dụ: Thuê phòng" value="${esc(cp.why)}"></label><p class="hint">Có nhập thì in một dòng nhỏ ở góc dưới ảnh.</p></div>
       <div class="sp-body"><div class="sp-stage"><canvas class="${cp.draw ? 'drawing' : ''}" role="img" aria-label="Bản gửi của người nhận ${i + 1}"></canvas></div><div class="sp-side">${side(cp)}</div></div></article>`;
   }
   const find = el => copies.find(c => c.n === +el.closest('.sp-card').dataset.n);
@@ -167,7 +178,7 @@ const PXG = (() => {
     else if (a === 'toggle' && sel) sel.off = !sel.off;
     else if (a === 'drop' && sel) { cp.regs = cp.regs.filter(r => r !== sel); cp.sel = null; }
     else if (a === 'all') {
-      copies.forEach(o => { if (o === cp) return; o.style = cp.style; o.preset = cp.preset; o.wm = { ...cp.wm }; o.regs = cp.regs.map(r => ({ ...r })); o.sel = null; if (o.el) refresh(o); });
+      copies.forEach(o => { if (o === cp) return; o.style = cp.style; o.preset = cp.preset; o.wm = { ...cp.wm }; o.hid = cp.hid; o.regs = cp.regs.map(r => ({ ...r })); o.sel = null; if (o.el) refresh(o); });
       return showToast('Đã áp dụng cho mọi người.', 'success');
     }
     refresh(cp);
@@ -176,7 +187,7 @@ const PXG = (() => {
   const later = cp => { clearTimeout(timers.get(cp.n)); timers.set(cp.n, setTimeout(() => redraw(cp), 120)); };
   function input(e) {
     const a = e.target.dataset.s; if (!['to', 'why', 'wmtext', 'wmop', 'wmsize'].includes(a)) return; const cp = find(e.target), v = e.target.value;
-    if (a === 'to') { cp.to = v; e.target.classList.remove('bad'); } else if (a === 'why') { cp.why = v; return; } else if (a === 'wmtext') cp.wm.text = v; else if (a === 'wmop') cp.wm.op = +v; else cp.wm.size = +v;
+    if (a === 'to') { cp.to = v; e.target.classList.remove('bad'); } else if (a === 'why') { cp.why = v; redraw(cp); return; } else if (a === 'wmtext') cp.wm.text = v; else if (a === 'wmop') cp.wm.op = +v; else cp.wm.size = +v;
     later(cp);
   }
   function change(e) {
@@ -184,10 +195,11 @@ const PXG = (() => {
     if (a === 'count') return setCount(+v);
     if (a === 'type') { type = v; return; }
     if (a === 'keep') { keep = e.target.checked; return; }
-    if (!['preset', 'style', 'cs', 'wmon', 'wmpos', 'wmcolor'].includes(a)) return; const cp = find(e.target);
+    if (!['preset', 'style', 'cs', 'hid', 'wmon', 'wmpos', 'wmcolor'].includes(a)) return; const cp = find(e.target);
     if (a === 'preset') { cp.preset = v; const p = PCF.PURPOSES.find(x => x.id === v), now = S().regions; cp.regs.forEach(r => { if (r.source === 'manual') return; r.off = p ? p.keep.includes(r.cat) : !!(now.find(q => q.id === r.id) || r).off; }); }
     else if (a === 'style') { cp.style = v; cp.regs.forEach(r => { r.cs = ''; }); }
     else if (a === 'cs') { const r = cp.regs.find(x => x.id === cp.sel); if (r) r.cs = v; }
+    else if (a === 'hid') cp.hid = e.target.checked;
     else if (a === 'wmon') cp.wm.on = e.target.checked;
     else if (a === 'wmpos') cp.wm.pos = v; else cp.wm.color = v;
     refresh(cp);
@@ -200,7 +212,7 @@ const PXG = (() => {
     const items = copies.map(cp => ({ cp, src: small(compose(cp, PREVIEW), 420).toDataURL('image/jpeg', .75), open: openCats(cp), hidden: cp.regs.filter(r => !r.off).length }));
     return new Promise(res => openCustomModal({
       title: `Kiểm tra lại: ${items.length} bản`, body: 'Ai nhận bản nào, để hở gì. Bấm vào ảnh để phóng to.',
-      extraHtml: `<ul class="g-plan">${items.map((p, i) => `<li><img data-i="${i}" alt="Bản gửi ${esc(p.cp.to)}" src="${p.src}"><div><b>${esc(p.cp.to.trim())}</b>${p.cp.why.trim() ? `<small>${esc(p.cp.why.trim())}</small>` : ''}<small class="${p.open.length ? 'g-open' : ''}">${p.open.length ? 'Để hở: ' + esc(p.open.join(', ')) : 'Không để hở mục nào'}. Che ${p.hidden} chỗ.</small></div></li>`).join('')}</ul>`,
+      extraHtml: `<ul class="g-plan">${items.map((p, i) => `<li><img data-i="${i}" alt="Bản gửi ${esc(p.cp.to)}" src="${p.src}"><div><b>${esc(p.cp.to.trim())}</b>${p.cp.why.trim() ? `<small>${esc(p.cp.why.trim())}</small>` : ''}<small class="${p.open.length ? 'g-open' : ''}">${p.open.length ? 'Để hở: ' + esc(p.open.join(', ')) : 'Không để hở mục nào'}. Che ${p.hidden} chỗ.${p.cp.hid ? '' : ' Không gắn dấu ẩn.'}</small></div></li>`).join('')}</ul>`,
       confirmText: `Tải ${items.length} bản`, cancelText: 'Sửa lại', onConfirm: () => res(true), onCancel: () => res(false)
     }));
   }
@@ -216,8 +228,8 @@ const PXG = (() => {
       if (acct() && keep && !docId) docId = await PXD.keepCurrent(kind) || '';
       const files = [], names = copies.map(c => c.to.trim());
       for (const cp of copies) {
-        const code = PCF.newCode(), c = compose(cp); PCF.embed(c, code);
-        const to = cp.to.trim(), blob = await PCF.blobOf(c), e = { id: 'sent-' + code, kind: 'sent', code, to, dest: cp.why.trim(), type: kind, open: openCats(cp), file, docId, w: c.width, h: c.height, ts: Date.now() };
+        const code = PCF.newCode(), c = compose(cp); if (cp.hid) PCF.embed(c, code);
+        const to = cp.to.trim(), blob = await PCF.blobOf(c), e = { id: 'sent-' + code, kind: 'sent', code, to, dest: cp.why.trim(), type: kind, open: openCats(cp), file, docId, w: c.width, h: c.height, ts: Date.now(), ...(cp.hid ? {} : { nomark: true }) };
         if (acct()) try { const t = await PCF.blobOf(small(c, 640), .8); Object.assign(e, { th: 'th-' + code, thk: await PXD.thumbAdd('th-' + code, t), thUp: false }); } catch (err) { console.warn('ảnh nhỏ', err); }
         files.push({ name: `${PCF.slug(file.replace(/\.[^.]+$/, ''))}_${PCF.slug(to)}_${code}.jpg`, blob });
         vaultHidden.push(e);
